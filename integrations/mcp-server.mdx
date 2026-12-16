@@ -165,18 +165,21 @@ You can have Pierview write an article from your AI tool and save it to your CMS
     In Pierview, go to [Settings → Integrations](https://pierview.ai/dashboard/configuration/integrations) and connect your CMS. Follow the setup guide for yours: [WordPress](/integrations/wordpress-integration), [Webflow](/integrations/webflow-integration), [Sanity](/integrations/sanity-integration) or [Framer](/integrations/framer-integration).
   </Step>
   <Step title="Ask for an article">
-    Name a topic, or ask the AI to pick one from your data, such as a prompt where AI never mentions you. Pierview writes the article with your brand kit. It takes a few minutes.
+    For example, "Write an article about choosing a CRM". You can also ask the AI to pick a topic from your data, such as a prompt where AI never mentions you.
   </Step>
-  <Step title="Review it">
-    Ask the AI to show you the article, or open it in the Pierview editor from the link it gives you.
+  <Step title="Review the plan">
+    The AI normally shows you a title, other title ideas and an outline first. Ask for changes, such as "Add a pricing section". When you are happy, say "Looks good, write it". Pierview writes the article with your brand kit. It takes a few minutes.
   </Step>
   <Step title="Save it to your CMS">
-    Ask the AI to save it as a draft, or to publish it.
+    Ask the AI to show you the article, or open it in the Pierview editor from the link it gives you. Then ask, for example, "Save it to WordPress as a draft", or ask it to publish it.
   </Step>
 </Steps>
 
+Say "don't ask me first" to skip the review and get the article straight away.
+
 ### What to know
 
+- **Plans are saved in Pierview.** Titles and outlines show on Content Creation > Create. You can start in your AI tool and finish there, or the other way round.
 - **Drafts are the default.** An article goes live only when you ask for it to be published.
 - **Framer articles are always saved as drafts.** Publish them in Framer. Publishing a Framer project publishes the whole site, so Pierview never does it for you.
 - **More than one CMS connected?** The AI asks which one to use. Say "always use WordPress" to save your choice for every new article.
@@ -644,16 +647,17 @@ Generate a complete performance report for your brand over any date range (a ful
 
 ### `get_content_plan`
 
-Read the unwritten topics in your content sheet, newest first. The AI uses this to pick what to write when you leave the topic to it.
+Read your Content Creation page: the unwritten topics, newest first, and the plans waiting for a title or an outline. With a `planId` it reads that one plan. The AI uses this to pick what to write when you leave the topic to it, and to read a plan whose call took too long.
 
 **Parameters:**
 
 | Parameter        | Type     | Required | Description                                        |
 | ---------------- | -------- | -------- | -------------------------------------------------- |
+| `planId`         | `number` | No       | One plan to read, from `plan_article`              |
 | `limit`          | `number` | No       | How many topics to return, 1 to 20. Default 10     |
 | `organizationId` | `number` | No       | Organization to query                              |
 
-**Returns:** `topics` (each with `topic` and `contentType`) and `more`, which is true when the sheet has more unwritten topics than returned.
+**Returns:** without a `planId`: `topics` (each with `planId`, `topic` and `contentType`), `more`, which is true when there are more unwritten topics than returned, and `waiting`, the plans waiting for a title or an outline. With a `planId`: that `plan`, with its title, titles, outline and `planUrl`.
 
 ---
 
@@ -700,38 +704,35 @@ List the content types and article intents Pierview can write, the same choices 
 
 ---
 
-### `suggest_titles`
+### `plan_article`
 
-Optional. Get title ideas for a topic, for when you want to choose a title before the article is written.
+<Info>
+  **Write tool.** Saves a plan as a row on your Content Creation page. It never
+  removes or overwrites anything, so it is not annotated `destructiveHint`.
+</Info>
 
-**Parameters:**
+Plan an article before it is written, the same steps as Content Creation > Create: it suggests five titles for a topic, makes an outline for the chosen title, and saves your edits to the outline. Each plan is saved in Pierview, so you can start in your AI tool and finish on the Create page, or the other way round. A call that takes too long keeps running in Pierview. Read it with `get_content_plan`.
 
-| Parameter        | Type       | Required | Description                                          |
-| ---------------- | ---------- | -------- | ---------------------------------------------------- |
-| `topic`          | `string`   | Yes      | The topic to write about                             |
-| `contentType`    | `string`   | No       | A value from `list_content_types`                    |
-| `keywords`       | `string[]` | No       | Up to 10 keywords to work in                         |
-| `organizationId` | `number`   | No       | Organization to query                                |
+What to pass:
 
-**Returns:** `titles`.
-
----
-
-### `suggest_outline`
-
-Optional. Get an outline for a title, for when you want to review the outline before the article is written. Pass it to `start_content_generation`.
+- `topic` gives five titles.
+- `planId` and `title`, or a `title` alone, gives the outline.
+- `planId` and `outline` saves an edited outline.
 
 **Parameters:**
 
-| Parameter        | Type       | Required | Description                                          |
-| ---------------- | ---------- | -------- | ---------------------------------------------------- |
-| `title`          | `string`   | Yes      | The article's title                                  |
-| `contentType`    | `string`   | No       | A value from `list_content_types`. Default `blog`    |
-| `keywords`       | `string[]` | No       | Up to 10 keywords to work in                         |
-| `wordCount`      | `number`   | No       | Target length, 300 to 5000 words                     |
-| `organizationId` | `number`   | No       | Organization to query                                |
+| Parameter        | Type       | Required | Description                                                              |
+| ---------------- | ---------- | -------- | ------------------------------------------------------------------------ |
+| `topic`          | `string`   | No       | A new topic to get titles for. Not with a `planId`                       |
+| `planId`         | `number`   | No       | The plan to continue, from `plan_article` or `get_content_plan`          |
+| `title`          | `string`   | No       | The title to plan                                                        |
+| `outline`        | `string`   | No       | An edited outline as Markdown headings. Needs a `planId`                 |
+| `contentType`    | `string`   | No       | A value from `list_content_types`. Default `blog`                        |
+| `keywords`       | `string[]` | No       | Up to 10 keywords, for this call only                                    |
+| `wordCount`      | `number`   | No       | Target length, 300 to 5000 words, for this call only                     |
+| `organizationId` | `number`   | No       | Organization to update                                                   |
 
-**Returns:** `outline`, as Markdown headings.
+**Returns:** `planId`, the `titles` or the `outline`, and `planUrl`, a link to the plan on the Create page.
 
 ---
 
@@ -742,14 +743,15 @@ Optional. Get an outline for a title, for when you want to review the outline be
   plan's monthly content limit. Annotated `destructiveHint`.
 </Info>
 
-Start writing an article with Pierview's writer, the same one as the Content Creation page, using your brand kit. Writing takes a few minutes, so this answers right away with a `contentId`. Call `get_content_status` with it. Calling again with the same title within 10 minutes returns the same article, not a second one. The article is saved in Pierview only until you save it to your CMS with `publish_content`.
+Start writing an article with Pierview's writer, the same one as the Content Creation page, using your brand kit. Pass a `planId` from `plan_article` to write from its saved title and outline, or a `title` and `outline` of your own. Writing takes a few minutes, so this answers right away with a `contentId`. Call `get_content_status` with it. Starting the same plan twice writes one article, and calling again with the same title within 10 minutes returns the same article. The article also shows on the Create page, and is saved in Pierview only until you save it to your CMS with `publish_content`.
 
 **Parameters:**
 
 | Parameter           | Type       | Required | Description                                                                 |
 | ------------------- | ---------- | -------- | --------------------------------------------------------------------------- |
-| `title`             | `string`   | Yes      | The article's title (up to 300 characters)                                  |
-| `outline`           | `string`   | Yes      | The outline as Markdown headings, one per line                              |
+| `planId`            | `number`   | No       | A plan from `plan_article`. Writes from its saved title and outline          |
+| `title`             | `string`   | Without a `planId` | The article's title (up to 300 characters). Not with a `planId`   |
+| `outline`           | `string`   | Without a `planId` | The outline as Markdown headings, one per line. Not with a `planId` |
 | `contentType`       | `string`   | No       | A value from `list_content_types`. Default `blog`                           |
 | `articleIntent`     | `string`   | No       | `informational`, `educational`, `promotional` or `news`                     |
 | `prompts`           | `string[]` | No       | Up to 20 AI search prompts the article should answer                        |
@@ -761,7 +763,7 @@ Start writing an article with Pierview's writer, the same one as the Content Cre
 | `buyerPageUrl`      | `string`   | No       | A page on your site the article should link to once                         |
 | `organizationId`    | `number`   | No       | Organization to update                                                      |
 
-**Returns:** `contentId`, `status`, and `editorUrl`, the article's link in the Pierview editor.
+**Returns:** `contentId`, `status`, and `editorUrl`, the article's link in the Pierview editor. With a `planId`, also `planUrl`.
 
 ---
 
