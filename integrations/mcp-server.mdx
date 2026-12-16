@@ -12,7 +12,7 @@ author: "Pierview AI"
 
 ## Overview
 
-The Pierview connector lets Claude on the web, Desktop, mobile, Claude Code, and ChatGPT query your AI visibility data directly. Ask questions about your citations, key metrics, and competitor mentions without leaving your workflow. You can also read and edit your [brand kit](#update_brand_kit) — have Claude structure your brand guidelines and save them back to Pierview.
+The Pierview connector lets Claude on the web, Desktop, mobile, Claude Code, and ChatGPT query your AI visibility data directly. Ask questions about your citations, key metrics, and competitor mentions without leaving your workflow. It can also have Pierview write articles for you and save them to your CMS, as a draft or live. See [Write and publish an article](#write-and-publish-an-article). You can also read and edit your [brand kit](#update_brand_kit) — have Claude structure your brand guidelines and save them back to Pierview.
 
 Authentication is secured using OAuth with OIDC with PKCE.
 
@@ -155,6 +155,44 @@ Authentication is secured using OAuth with OIDC with PKCE.
 
   </Tab>
 </Tabs>
+
+## Write and publish an article
+
+You can have Pierview write an article from your AI tool and save it to your CMS, without opening the dashboard.
+
+<Steps>
+  <Step title="Connect your CMS">
+    In Pierview, go to [Settings → Integrations](https://pierview.ai/dashboard/configuration/integrations) and connect your CMS. Follow the setup guide for yours: [WordPress](/integrations/wordpress-integration), [Webflow](/integrations/webflow-integration), [Sanity](/integrations/sanity-integration) or [Framer](/integrations/framer-integration).
+  </Step>
+  <Step title="Ask for an article">
+    Name a topic, or ask the AI to pick one from your data, such as a prompt where AI never mentions you. Pierview writes the article with your brand kit. It takes a few minutes.
+  </Step>
+  <Step title="Review it">
+    Ask the AI to show you the article, or open it in the Pierview editor from the link it gives you.
+  </Step>
+  <Step title="Save it to your CMS">
+    Ask the AI to save it as a draft, or to publish it.
+  </Step>
+</Steps>
+
+Here is what a chat can look like:
+
+```
+You:    Find a prompt where AI never mentions us and write an article for it
+Claude: Your article is ready: "How to Increase Citations in AI Search".
+You:    Publish it to Webflow
+Claude: Published to Webflow.
+```
+
+### What to know
+
+- **Drafts are the default.** An article goes live only when you ask for it to be published.
+- **Framer articles are always saved as drafts.** Publish them in Framer. Publishing a Framer project publishes the whole site, so Pierview never does it for you.
+- **More than one CMS connected?** The AI asks which one to use. Say "always use WordPress" to save your choice for every new article.
+- **No CMS connected?** The AI gives you the Integrations link and the setup guide. The article stays saved in Pierview, so once you connect your CMS it is saved there without being written again.
+- **Articles already in your CMS are never overwritten from the chat.** Edits you made there are safe. To change the article, edit it in your CMS or in the Pierview editor.
+- **Articles count toward your plan's monthly content limit.**
+- **Live publishes are logged.** Each one appears on the Actions page, marked "via Pierview MCP". Drafts are not logged there.
 
 ## Available Tools
 
@@ -613,6 +651,257 @@ Generate a complete performance report for your brand over any date range (a ful
 
 ---
 
+### `get_content_plan`
+
+Read the unwritten topics in your content sheet, newest first. The AI uses this to pick what to write when you leave the topic to it.
+
+**Parameters:**
+
+| Parameter        | Type     | Required | Description                                        |
+| ---------------- | -------- | -------- | -------------------------------------------------- |
+| `limit`          | `number` | No       | How many topics to return, 1 to 20. Default 10     |
+| `organizationId` | `number` | No       | Organization to query                              |
+
+**Returns:** `topics` (each with `topic` and `contentType`) and `more`, which is true when the sheet has more unwritten topics than returned.
+
+---
+
+### `find_topic_ideas`
+
+<Info>
+  **Write tool.** Saves new topics to your content sheet. Annotated `destructiveHint`.
+</Info>
+
+Find new topics backed by your own data (prompts where AI rarely mentions you, competitors that are mentioned, cited pages and search demand), the same way **Generate Suggestions** does on the Content Creation page, and save them to your content sheet. It takes a minute or two, so it answers right away. Call `get_topic_ideas` to get the topics.
+
+**Parameters:**
+
+| Parameter        | Type     | Required | Description            |
+| ---------------- | -------- | -------- | ---------------------- |
+| `organizationId` | `number` | No       | Organization to update |
+
+**Returns:** `state` (`started`, or `already_running` when a search is already going). Then call `get_topic_ideas`.
+
+---
+
+### `get_topic_ideas`
+
+Check on `find_topic_ideas` and get the topics it saved. It waits up to `wait_seconds` for the search to finish before answering.
+
+**Parameters:**
+
+| Parameter        | Type     | Required | Description                                             |
+| ---------------- | -------- | -------- | ------------------------------------------------------- |
+| `wait_seconds`   | `number` | No       | How long to wait for it to finish, 0 to 50. Default 40  |
+| `organizationId` | `number` | No       | Organization to query                                   |
+
+**Returns:** `state` (`none`, `running`, `done` or `failed`). When done: `added` and `topics` (each with `topic`, `contentType` and `reason`).
+
+---
+
+### `list_content_types`
+
+List the content types and article intents Pierview can write, the same choices as the Content Creation page, with a line on what each one is.
+
+**Parameters:** None
+
+**Returns:** `contentTypes` (each with `value`, `label`, `description` and `defaultIntent`) and `intents`.
+
+---
+
+### `suggest_titles`
+
+Optional. Get title ideas for a topic, for when you want to choose a title before the article is written.
+
+**Parameters:**
+
+| Parameter        | Type       | Required | Description                                          |
+| ---------------- | ---------- | -------- | ---------------------------------------------------- |
+| `topic`          | `string`   | Yes      | The topic to write about                             |
+| `contentType`    | `string`   | No       | A value from `list_content_types`                    |
+| `keywords`       | `string[]` | No       | Up to 10 keywords to work in                         |
+| `organizationId` | `number`   | No       | Organization to query                                |
+
+**Returns:** `titles`.
+
+---
+
+### `suggest_outline`
+
+Optional. Get an outline for a title, for when you want to review the outline before the article is written. Pass it to `start_content_generation`.
+
+**Parameters:**
+
+| Parameter        | Type       | Required | Description                                          |
+| ---------------- | ---------- | -------- | ---------------------------------------------------- |
+| `title`          | `string`   | Yes      | The article's title                                  |
+| `contentType`    | `string`   | No       | A value from `list_content_types`. Default `blog`    |
+| `keywords`       | `string[]` | No       | Up to 10 keywords to work in                         |
+| `wordCount`      | `number`   | No       | Target length, 300 to 5000 words                     |
+| `organizationId` | `number`   | No       | Organization to query                                |
+
+**Returns:** `outline`, as Markdown headings.
+
+---
+
+### `start_content_generation`
+
+<Info>
+  **Write tool.** Writes a new article in Pierview, which counts toward your
+  plan's monthly content limit. Annotated `destructiveHint`.
+</Info>
+
+Start writing an article with Pierview's writer, the same one as the Content Creation page, using your brand kit. Writing takes a few minutes, so this answers right away with a `contentId`. Call `get_content_status` with it. Calling again with the same title within 10 minutes returns the same article, not a second one. The article is saved in Pierview only until you save it to your CMS with `publish_content`.
+
+**Parameters:**
+
+| Parameter           | Type       | Required | Description                                                                 |
+| ------------------- | ---------- | -------- | --------------------------------------------------------------------------- |
+| `title`             | `string`   | Yes      | The article's title (up to 300 characters)                                  |
+| `outline`           | `string`   | Yes      | The outline as Markdown headings, one per line                              |
+| `contentType`       | `string`   | No       | A value from `list_content_types`. Default `blog`                           |
+| `articleIntent`     | `string`   | No       | `informational`, `educational`, `promotional` or `news`                     |
+| `prompts`           | `string[]` | No       | Up to 20 AI search prompts the article should answer                        |
+| `keywords`          | `string[]` | No       | Up to 20 search keywords to cover                                           |
+| `targetKeyword`     | `string`   | No       | The one Google keyword the article targets                                  |
+| `additionalContext` | `string`   | No       | Anything else the writer should know (up to 5,000 characters)               |
+| `wordCount`         | `number`   | No       | Target length, 300 to 5000 words                                            |
+| `includeTable`      | `boolean`  | No       | Whether the article may include a table. Default `true`                     |
+| `buyerPageUrl`      | `string`   | No       | A page on your site the article should link to once                         |
+| `organizationId`    | `number`   | No       | Organization to update                                                      |
+
+**Returns:** `contentId`, `status`, and `editorUrl`, the article's link in the Pierview editor.
+
+---
+
+### `get_content_status`
+
+Check whether an article is still being written, is done, or failed. It waits up to `wait_seconds` for a change before answering.
+
+**Parameters:**
+
+| Parameter        | Type     | Required | Description                                            |
+| ---------------- | -------- | -------- | ------------------------------------------------------ |
+| `contentId`      | `number` | Yes      | The article, from `start_content_generation`           |
+| `wait_seconds`   | `number` | No       | How long to wait for a change, 0 to 50. Default 40     |
+| `organizationId` | `number` | No       | Organization to query                                  |
+
+**Returns:** `state` (`writing`, `done` or `failed`). When done: `title`, `wordCount`, `summary` and `editorUrl`.
+
+---
+
+### `get_content`
+
+Read a written article, or one section of it.
+
+**Parameters:**
+
+| Parameter        | Type     | Required | Description                                     |
+| ---------------- | -------- | -------- | ----------------------------------------------- |
+| `contentId`      | `number` | Yes      | The article to read                             |
+| `section`        | `string` | No       | A heading from the article, to read only that section |
+| `organizationId` | `number` | No       | Organization to query                           |
+
+**Returns:** `title`, `wordCount`, `headings`, `markdown` and `editorUrl`.
+
+---
+
+### `list_content`
+
+List your newest articles and where each one is. Your CMS is checked when you ask, so a post you published or deleted there since shows as it is now.
+
+**Parameters:**
+
+| Parameter        | Type     | Required | Description                                           |
+| ---------------- | -------- | -------- | ----------------------------------------------------- |
+| `limit`          | `number` | No       | How many articles, newest first, 1 to 25. Default 10  |
+| `organizationId` | `number` | No       | Organization to query                                 |
+
+**Returns:** for each article, `state` (`writing`, `failed`, `written`, `draft_in_cms`, `live` or `in_cms_unknown` when the CMS could not be read in time), `cms` (where it is in each CMS) and `editorUrl`.
+
+---
+
+### `list_connections`
+
+Show which CMS is connected to Pierview, your saved default for new articles, and the Integrations link. You connect a CMS on the Integrations page, not through this tool.
+
+**Parameters:**
+
+| Parameter        | Type     | Required | Description           |
+| ---------------- | -------- | -------- | --------------------- |
+| `organizationId` | `number` | No       | Organization to query |
+
+**Returns:** `cms` (WordPress, Webflow, Sanity and Framer, and whether each is connected), `savedDefault` and `integrationsUrl`.
+
+---
+
+### `find_post_home`
+
+Show where new articles go, from your saved choice.
+
+**Parameters:**
+
+| Parameter        | Type     | Required | Description           |
+| ---------------- | -------- | -------- | --------------------- |
+| `organizationId` | `number` | No       | Organization to query |
+
+**Returns:** `state` and `to`, the place new articles go.
+
+---
+
+### `set_post_home`
+
+<Info>
+  **Write tool.** Changes where every new article goes. Annotated `destructiveHint`.
+</Info>
+
+Save the CMS every new article goes to from now on. The AI calls it when you say so for every article, for example "always use WordPress". The CMS must already be connected.
+
+**Parameters:**
+
+| Parameter        | Type     | Required | Description                                          |
+| ---------------- | -------- | -------- | ---------------------------------------------------- |
+| `cms`            | `string` | Yes      | `wordpress`, `webflow`, `sanity` or `framer`         |
+| `organizationId` | `number` | No       | Organization to update                               |
+
+**Returns:** `state` and `to`.
+
+---
+
+### `publish_content`
+
+<Info>
+  **Write tool.** Saves an article to your CMS, and can publish it live.
+  Annotated `destructiveHint`.
+</Info>
+
+Save a written article to your CMS: WordPress, Webflow, Sanity or Framer. It saves a draft unless you ask for it to be published live. Framer articles are always saved as drafts, which you publish in Framer. An article that is already in your CMS is never saved over.
+
+**Parameters:**
+
+| Parameter        | Type      | Required | Description                                                          |
+| ---------------- | --------- | -------- | -------------------------------------------------------------------- |
+| `contentId`      | `number`  | Yes      | The article to save                                                  |
+| `cms`            | `string`  | No       | `wordpress`, `webflow`, `sanity` or `framer`. Only when you name one |
+| `publish`        | `boolean` | No       | `true` to publish it live. Default `false`, a draft                  |
+| `organizationId` | `number`  | No       | Organization to update                                               |
+
+**Returns:** `state`, `cmsName`, `cmsEditUrl`, `editorUrl`, and `liveUrl` once the page is live and Pierview has its address.
+
+What each `state` means:
+
+| State            | Meaning                                                                                              |
+| ---------------- | ---------------------------------------------------------------------------------------------------- |
+| `draft_saved`    | The article is a draft in your CMS. Nothing is live yet.                                             |
+| `published`      | The article is live on your site.                                                                    |
+| `which_cms`      | You have more than one CMS connected. Choose one and ask again.                                      |
+| `not_connected`  | No CMS is connected, or not the one you named. Connect it on the Integrations page, then ask again.  |
+| `already_in_cms` | The article is already a draft in your CMS, so it was not saved again. Edit it there, or ask to publish it live. |
+| `already_live`   | The article is already live, so it was not saved again. Edit it in your CMS.                         |
+| `reconnect`      | Pierview's connection to your CMS expired or lost access. Reconnect it on the Integrations page.     |
+
+---
+
 ## API Keys
 
 API keys let you authenticate with the Pierview MCP server using a Bearer token instead of OAuth. This is useful for server-side integrations, CI/CD pipelines, or any environment where browser-based OAuth isn't practical.
@@ -715,3 +1004,7 @@ Once connected, you can ask your AI tool questions like:
 - "What's in my brand kit?"
 - "Here are our brand guidelines — structure them and save them to my brand kit"
 - "Update my brand voice to be more concise and technical"
+- "Write an article for a prompt where AI never mentions us"
+- "Save it to WordPress as a draft"
+- "Publish it live on Webflow"
+- "Which of my articles are still drafts?"
