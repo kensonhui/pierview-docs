@@ -181,12 +181,16 @@ Say "don't ask me first" to skip the review and get the article straight away.
 
 - **Plans are saved in Pierview.** Titles and outlines show on Content Creation > Create. You can start in your AI tool and finish there, or the other way round.
 - **Drafts are the default.** An article goes live only when you ask for it to be published.
-- **Framer articles are always saved as drafts.** Publish them in Framer. Publishing a Framer project publishes the whole site, so Pierview never does it for you.
+- **Framer articles are always saved as drafts.** Publish them in Framer. Publishing a Framer project publishes the whole site, so Pierview never does it for you. For the same reason, Pierview never shows a Framer article as live. It shows it as in your site (`in_site`).
 - **More than one CMS connected?** The AI asks which one to use. Say "always use WordPress" to save your choice for every new article.
 - **No CMS connected?** The AI gives you the Integrations link and the setup guide. The article stays saved in Pierview, so once you connect your CMS it is saved there without being written again.
 - **Articles already in your CMS are never overwritten from the chat.** Edits you made there are safe. To change the article, edit it in your CMS or in the Pierview editor.
 - **Articles count toward your plan's monthly content limit.**
 - **Live publishes are logged.** Each one appears on the Actions page, marked "via Pierview MCP". Drafts are not logged there.
+  - Each article has one row. If you publish it again on a different CMS, the old CMS's page and live date are cleared and the row waits for the new page.
+  - If Pierview finds your new page but can't confirm it yet, for example while your site is still updating, the address is filled in for you. Check it and click **Confirm it's live**. If no address is found, the row shows **Add live URL**.
+  - An optimized page keeps its first live date while its address stays the same, even after a CMS change. A new address starts it over.
+  - A page published outside Pierview is found by the daily check of your site.
 
 ## Available Tools
 
@@ -810,7 +814,13 @@ List your newest articles and where each one is. Your CMS is checked when you as
 | `limit`          | `number` | No       | How many articles, newest first, 1 to 25. Default 10  |
 | `organizationId` | `number` | No       | Organization to query                                 |
 
-**Returns:** for each article, `state` (`writing`, `failed`, `written`, `draft_in_cms`, `live` or `in_cms_unknown` when the CMS could not be read in time), `cms` (where it is in each CMS) and `editorUrl`.
+**Returns:** for each article, `state` (`writing`, `failed`, `written`, `draft_in_cms`, `live`, `in_site` or `in_cms_unknown` when the CMS could not be read in time), `cms` (where it is in each CMS, with its own page address and a `note` where the state alone says too little) and `editorUrl`. An article is `live` only when WordPress, Webflow or Sanity says so. When only Framer has it, the state is `in_site`.
+
+The notes you can see:
+
+- Framer, not a draft: "In Framer. Goes live when you publish your site."
+- Framer, a draft: "Draft in Framer. An older version may still be live until your next site publish."
+- Webflow, live with a draft: "Live, with changes waiting in draft."
 
 ---
 
@@ -890,7 +900,8 @@ What each `state` means:
 | `which_cms`      | You have more than one CMS connected. Choose one and ask again.                                      |
 | `not_connected`  | No CMS is connected, or not the one you named. Connect it on the Integrations page, then ask again.  |
 | `already_in_cms` | The article is already a draft in your CMS, so it was not saved again. Edit it there, or ask to publish it live. |
-| `already_live`   | The article is already live, so it was not saved again. Edit it in your CMS.                         |
+| `already_live`   | The article is already live in WordPress, Webflow or Sanity, so it was not saved again. Edit it in your CMS. |
+| `already_in_site` | The article is in Framer and goes live when you publish your Framer site, so it was not saved again. |
 | `reconnect`      | Pierview's connection to your CMS expired or lost access. Reconnect it on the Integrations page.     |
 
 ---
