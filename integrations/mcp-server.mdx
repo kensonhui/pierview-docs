@@ -824,7 +824,7 @@ Read a written article, or one section of it.
 | Parameter        | Type     | Required | Description                                     |
 | ---------------- | -------- | -------- | ----------------------------------------------- |
 | `contentId`      | `number` | Yes      | The article to read                             |
-| `section`        | `string` | No       | A heading from the article, to read only that section |
+| `section`        | `string` | No       | A heading from the article, to read only that section. It must match a whole heading, ignoring case and without the #. |
 | `organizationId` | `number` | No       | Organization to query                           |
 
 **Returns:** `state` (`found`, `not_found`, `not_ready` or `no_such_section`). When found: `contentId`, `title`, `status`, `version`, `slug`, `metaTitle`, `metaDescription`, `wordCount`, `headings` (each with its `text` and `level`), `markdown`, `editorUrl` and, when you asked for one, `section`. `save_content` needs the `version` to replace the whole text. `not_ready` means the article is still being written. `no_such_section` lists the article's `headings`.
