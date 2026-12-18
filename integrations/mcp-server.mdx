@@ -198,6 +198,8 @@ Say "don't ask me first" to skip the review and get the article straight away.
 
 All data tools accept an optional `organizationId` parameter. If omitted, your default organization is used. Call `list_organizations` first to see your available organizations.
 
+If something goes wrong on Pierview's side, a content tool answers with `state: error` and "Something went wrong. Try again later." If you do not have access to the organization, it answers with an `error` message instead.
+
 ### `list_organizations`
 
 List all organizations you have access to. Call this first to discover available organization IDs.
@@ -663,7 +665,7 @@ Read your Content Creation page: the unwritten topics, newest first, and the pla
 | `limit`          | `number` | No       | How many topics to return, 1 to 20. Default 10     |
 | `organizationId` | `number` | No       | Organization to query                              |
 
-**Returns:** without a `planId`: `topics` (each with `planId`, `topic` and `contentType`), `more`, which is true when there are more unwritten topics than returned, and `waiting`, the plans waiting for a title or an outline. With a `planId`: that `plan`, with its title, titles, outline and `planUrl`.
+**Returns:** without a `planId`: `topics` (each with `planId`, `topic` and `contentType`), `more`, which is true when there are more unwritten topics than returned, and `waiting`, the plans waiting for a title or an outline. With a `planId`: that `plan`, with its `topic`, `contentType`, `stage`, `title`, `titles`, `outline`, `contentId` once it is being written, `working` while Pierview is still making a title or outline, and `planUrl`. The `state` is `found`, or `not_found` when there is no such plan.
 
 ---
 
@@ -696,7 +698,7 @@ Check on `find_topic_ideas` and get the topics it saved. It waits up to `wait_se
 | `wait_seconds`   | `number` | No       | How long to wait for it to finish, 0 to 50. Default 40  |
 | `organizationId` | `number` | No       | Organization to query                                   |
 
-**Returns:** `state` (`none`, `running`, `done` or `failed`). When done: `added` and `topics` (each with `topic`, `contentType` and `reason`).
+**Returns:** `state` (`none`, `running`, `done` or `failed`). When done: `added`, `topics` (each with `planId`, `topic`, `contentType` and `reason`) and `next`. When running: `steps`. When failed: a `message`. Pass a topic's `planId` to `plan_article`.
 
 ---
 
@@ -721,7 +723,7 @@ Plan an article before it is written, the same steps as Content Creation > Creat
 
 What to pass:
 
-- `topic` gives five titles.
+- `topic`, or a `planId` alone, gives five titles.
 - `planId` and `title`, or a `title` alone, gives the outline.
 - `planId` and `outline` saves an edited outline.
 
@@ -738,7 +740,20 @@ What to pass:
 | `wordCount`      | `number`   | No       | Target length, 300 to 5000 words, for this call only                     |
 | `organizationId` | `number`   | No       | Organization to update                                                   |
 
-**Returns:** `planId`, the `titles` or the `outline`, and `planUrl`, a link to the plan on the Create page.
+**Returns:** `state`, `planId` and `planUrl`, a link to the plan on the Create page. With titles: `topic` and `titles`. With an outline: `title`, `titles` and `outline`.
+
+What each `state` means:
+
+| State       | Meaning                                                                                                   |
+| ----------- | --------------------------------------------------------------------------------------------------------- |
+| `titles`    | Five titles were made and saved to the plan.                                                              |
+| `outline`   | The outline was made or your edited outline was saved.                                                    |
+| `working`   | Pierview is still making it. Read the plan with `get_content_plan`.                                       |
+| `none`      | No titles or outline could be made right now.                                                             |
+| `limit`     | Your plan's monthly content limit is used up.                                                             |
+| `writing`   | The plan is already being written as an article, so it can't be changed. Use `get_content_status` or `get_content_plan`. |
+| `not_found` | There is no such plan.                                                                                    |
+| `invalid`   | The inputs do not fit together, for example a `topic` with a `planId`.                                    |
 
 ---
 
@@ -757,19 +772,30 @@ Start writing an article with Pierview's writer, the same one as the Content Cre
 | ------------------- | ---------- | -------- | --------------------------------------------------------------------------- |
 | `planId`            | `number`   | No       | A plan from `plan_article`. Writes from its saved title and outline          |
 | `title`             | `string`   | Without a `planId` | The article's title (up to 300 characters). Not with a `planId`   |
-| `outline`           | `string`   | Without a `planId` | The outline as Markdown headings, one per line. Not with a `planId` |
+| `outline`           | `string`   | Without a `planId` | The outline as Markdown headings, one per line (up to 20,000 characters). Not with a `planId` |
 | `contentType`       | `string`   | No       | A value from `list_content_types`. Default `blog`                           |
 | `articleIntent`     | `string`   | No       | `informational`, `educational`, `promotional` or `news`                     |
-| `prompts`           | `string[]` | No       | Up to 20 AI search prompts the article should answer                        |
-| `keywords`          | `string[]` | No       | Up to 20 search keywords to cover                                           |
-| `targetKeyword`     | `string`   | No       | The one Google keyword the article targets                                  |
+| `prompts`           | `string[]` | No       | Up to 20 AI search prompts the article should answer (up to 500 characters each) |
+| `keywords`          | `string[]` | No       | Up to 20 search keywords to cover (up to 120 characters each)               |
+| `targetKeyword`     | `string`   | No       | The one Google keyword the article targets (up to 200 characters)           |
 | `additionalContext` | `string`   | No       | Anything else the writer should know (up to 5,000 characters)               |
 | `wordCount`         | `number`   | No       | Target length, 300 to 5000 words                                            |
 | `includeTable`      | `boolean`  | No       | Whether the article may include a table. Default `true`                     |
 | `buyerPageUrl`      | `string`   | No       | A page on your site the article should link to once                         |
 | `organizationId`    | `number`   | No       | Organization to update                                                      |
 
-**Returns:** `contentId`, `status`, and `editorUrl`, the article's link in the Pierview editor. With a `planId`, also `planUrl`.
+**Returns:** `state`. When started: `contentId`, `status`, `editorUrl`, the article's link in the Pierview editor, and, with a `planId`, `planId` and `planUrl`. Starting the same plan or title again also adds a `note` that this is the same article.
+
+What each `state` means:
+
+| State       | Meaning                                                                                              |
+| ----------- | ---------------------------------------------------------------------------------------------------- |
+| `started`   | The article is being written. Call `get_content_status` with its `contentId`.                        |
+| `starting`  | This plan is already being started. Read it with `get_content_plan` in a moment for its `contentId`. |
+| `not_ready` | The plan has no outline yet. Call `plan_article` with its `planId` and a title first.                |
+| `limit`     | Your plan's monthly content limit is used up.                                                        |
+| `not_found` | There is no such plan.                                                                               |
+| `invalid`   | The inputs do not fit together, for example a `planId` sent with a `title`, or no `planId` and no `title` and `outline`. |
 
 ---
 
@@ -785,7 +811,7 @@ Check whether an article is still being written, is done, or failed. It waits up
 | `wait_seconds`   | `number` | No       | How long to wait for a change, 0 to 50. Default 40     |
 | `organizationId` | `number` | No       | Organization to query                                  |
 
-**Returns:** `state` (`writing`, `done` or `failed`). When done: `title`, `wordCount`, `summary` and `editorUrl`.
+**Returns:** `state` (`writing`, `done`, `failed` or `not_found`), with the `contentId`. While writing: `stage` and `progress` (`done` and `total` steps). When done: `title`, `wordCount`, `summary` and `editorUrl`. When failed: a `message` and `editorUrl`. When not found: a `message`.
 
 ---
 
@@ -801,7 +827,7 @@ Read a written article, or one section of it.
 | `section`        | `string` | No       | A heading from the article, to read only that section |
 | `organizationId` | `number` | No       | Organization to query                           |
 
-**Returns:** `title`, `wordCount`, `version`, `headings`, `markdown` and `editorUrl`. `save_content` needs the `version` to replace the whole text.
+**Returns:** `state` (`found`, `not_found`, `not_ready` or `no_such_section`). When found: `contentId`, `title`, `status`, `version`, `slug`, `metaTitle`, `metaDescription`, `wordCount`, `headings` (each with its `text` and `level`), `markdown`, `editorUrl` and, when you asked for one, `section`. `save_content` needs the `version` to replace the whole text. `not_ready` means the article is still being written. `no_such_section` lists the article's `headings`.
 
 ---
 
@@ -816,7 +842,7 @@ List your newest articles and where each one is. Your CMS is checked when you as
 | `limit`          | `number` | No       | How many articles, newest first, 1 to 25. Default 10  |
 | `organizationId` | `number` | No       | Organization to query                                 |
 
-**Returns:** for each article, `state` (`writing`, `failed`, `written`, `draft_in_cms`, `live`, `in_site` or `in_cms_unknown` when the CMS could not be read in time), `cms` (where it is in each CMS, with its own `state`: `draft`, `live`, `in_site`, `deleted` when it was deleted in the CMS or `unknown` when the CMS could not be read in time, its own page address and a `note` where the state alone says too little) and `editorUrl`. An article is `live` only when WordPress, Webflow or Sanity says so. When only Framer has it, the state is `in_site`.
+**Returns:** `articles`, and for each one its `contentId`, `title`, `contentType`, `createdAt`, `state` (`writing`, `failed`, `written`, `draft_in_cms`, `live`, `in_site` or `in_cms_unknown` when the CMS could not be read in time), `cms` (where it is in each CMS, with its own `state`: `draft`, `live`, `in_site`, `deleted` when it was deleted in the CMS or `unknown` when the CMS could not be read in time, its own page address as `liveUrl`, `cmsEditUrl` and a `note` where the state alone says too little) and `editorUrl`. An article is `live` only when WordPress, Webflow or Sanity says so. When only Framer has it, the state is `in_site`.
 
 The notes you can see:
 
@@ -836,7 +862,7 @@ Show which CMS is connected to Pierview, your saved default for new articles, an
 | ---------------- | -------- | -------- | --------------------- |
 | `organizationId` | `number` | No       | Organization to query |
 
-**Returns:** `cms` (WordPress, Webflow, Sanity and Framer, and whether each is connected), `savedDefault` and `integrationsUrl`.
+**Returns:** `state`, `cms`, `savedDefault` and `integrationsUrl`. `cms` has WordPress, Webflow, Sanity and Framer, each with its `name` and whether it is `connected`. A connected one has its `site`. One that is not connected has the `docsUrl` of its setup guide. `connected` means you saved a connection. It is not checked against the CMS here, so `publish_content` can still answer `reconnect`. `savedDefault` is empty when the saved CMS is no longer connected.
 
 ---
 
@@ -850,7 +876,11 @@ Show where new articles go, from your saved choice.
 | ---------------- | -------- | -------- | --------------------- |
 | `organizationId` | `number` | No       | Organization to query |
 
-**Returns:** `state` and `to`, the place new articles go.
+**Returns:** `state`, then:
+
+- `saved`: `to`, the place new articles go, `cms`, whether it is still `connected`, and `setBy`, who saved it.
+- `found_by_check`: `to` and a `note`. Pierview found this from where your recent posts appear. It is used for publishing only once you choose it with `set_post_home` or in Settings.
+- `none`: a `note`. Nothing is saved, so `publish_content` uses the only connected CMS or asks which one.
 
 ---
 
@@ -869,7 +899,7 @@ Save the CMS every new article goes to from now on. The AI calls it when you say
 | `cms`            | `string` | Yes      | `wordpress`, `webflow`, `sanity` or `framer`         |
 | `organizationId` | `number` | No       | Organization to update                               |
 
-**Returns:** `state` and `to`.
+**Returns:** `state` and `to`. When `saved`, also a `line` saying what was saved. When `not_connected`, also a `message`, `integrationsUrl` and `docsUrl`, because the CMS must already be connected.
 
 ---
 
@@ -937,11 +967,11 @@ Save a written article to your CMS: WordPress, Webflow, Sanity or Framer. It sav
 | `contentId`      | `number`  | Yes      | The article to save, from `start_content_generation`, `save_content` or `list_content` |
 | `cms`            | `string`  | No       | `wordpress`, `webflow`, `sanity` or `framer`. Only when you name one |
 | `publish`        | `boolean` | No       | `true` to publish it live. Default `false`, a draft                  |
-| `existing`       | `string`  | No       | Only for an article already in the CMS. `keep` keeps the text that is there. `replace` writes Pierview's text over it, and needs your yes |
+| `existing`       | `string`  | No       | Only for an article already in the CMS. `keep` keeps the text that is there. With `publish: true`, it also puts a live Webflow or Sanity post's waiting draft edit live. `replace` writes Pierview's text over it, and needs your yes |
 | `cmsVersion`     | `string`  | No       | With `replace`, the `cmsVersion` from the last answer, the one you were shown |
 | `organizationId` | `number`  | No       | Organization to update                                               |
 
-**Returns:** `state`, `cmsName`, `cmsEditUrl`, `editorUrl`, and `liveUrl` once the page is live and Pierview has its address. The `which_version`, `confirm_replace` and `changed_in_cms` answers also list the changes and say whether the post is live.
+**Returns:** `state`, `cmsName`, `cmsEditUrl`, `editorUrl`, a `note`, and `liveUrl` once the page is live and Pierview has its address. When published, also `actionsUrl`, `pageCheck` (`confirmed`, `title_differs`, `blocked` or `not_open`) and a `pageNote` saying what the check found. The `already_` answers also give `differsFromPierview` and a `cmsVersion`. The `which_version`, `confirm_replace` and `changed_in_cms` answers also list the changes and say whether the post is live.
 
 What each `state` means:
 
@@ -957,7 +987,7 @@ What each `state` means:
 | `which_version`  | You asked to publish a WordPress, Webflow or Sanity post that is not live yet, and its draft in your CMS differs from Pierview's article. Nothing was published. Choose: `existing: "keep"` publishes the CMS version. `existing: "replace"` with the `cmsVersion` publishes Pierview's. |
 | `confirm_replace` | You sent `existing: "replace"` without a `cmsVersion`. Nothing was saved. Pierview shows what is in your CMS now and what would replace it, then you ask again with the `cmsVersion`. |
 | `changed_in_cms` | You sent `existing: "replace"` with a `cmsVersion`, but the post changed in your CMS since. Nothing was saved. Look at the new changes and ask again with the new `cmsVersion`. |
-| `live_needs_publish` | Replacing a live WordPress post would change the live page at once, because WordPress keeps no draft beside a live post. Nothing was saved. Say yes, then ask again with `publish: true` as well. |
+| `live_needs_publish` | Replacing a live WordPress post would change the live page at once, because WordPress keeps no draft beside a live post. Nothing was saved. Say yes, then ask again with `existing: "replace"`, the `cmsVersion` and `publish: true`. |
 | `changed`        | The post changed in your CMS while saving or publishing, so nothing was saved. Check it there. |
 | `rejected`       | Your CMS did not accept the article. |
 | `not_ready`      | The article is still being written, or failed. |
@@ -982,7 +1012,13 @@ Take an article that is live in WordPress, Webflow or Sanity off your site. It s
 | `cms`            | `string` | No       | `wordpress`, `webflow`, `sanity` or `framer`. Only when you name one |
 | `organizationId` | `number` | No       | Organization to update                                             |
 
-**Returns:** `state` and a `note`.
+**Returns:** `state`, then:
+
+- `unpublished`, `already_draft`, `unpublish_in_cms` and `changed`: a `note`, `cmsName`, `cmsEditUrl` and `editorUrl`.
+- `not_found` and `not_in_cms`: a `message`.
+- `which_cms`: `options`, the CMSs the article is in.
+- `rejected`: a `message` and `editorUrl`.
+- `reconnect`: a `message`, `integrationsUrl` and `docsUrl`.
 
 What each `state` means:
 
