@@ -184,9 +184,11 @@ Say "don't ask me first" to skip the review and get the article straight away.
 - **Framer articles are always saved as drafts.** Publish them in Framer. Publishing a Framer project publishes the whole site, so Pierview never does it for you. For the same reason, Pierview never shows a Framer article as live. It shows it as in your site (`in_site`).
 - **More than one CMS connected?** The AI asks which one to use. Say "always use WordPress" to save your choice for every new article.
 - **No CMS connected?** The AI gives you the Integrations link and the setup guide. The article stays saved in Pierview, so once you connect your CMS it is saved there without being written again.
-- **Articles already in your CMS are never overwritten from the chat.** Edits you made there are safe. To change the article, edit it in your CMS or in the Pierview editor.
-- **Articles count toward your plan's monthly content limit.**
+- **Pierview does not overwrite an article already in your CMS unless you say yes.** It shows you what is in your CMS and what would change first. Only then does `publish_content` with `existing: "replace"` write Pierview's text over it. Edits you made in your CMS are safe until you agree.
+- **Articles Pierview writes count toward your plan's monthly content limit.** An article you or your AI tool wrote and saved with `save_content` uses none of them.
+- **Wrote the article yourself?** Ask the AI to save it with `save_content`. It goes into Pierview so you can publish it to your CMS like any other article.
 - **Live publishes are logged.** Each one appears on the Actions page, marked "via Pierview MCP". Drafts are not logged there.
+  - If you unpublish an article with `unpublish_content`, its row shows Unpublished and Pierview stops measuring it.
   - Each article has one row. If you publish it again on a different CMS, the old CMS's page and live date are cleared and the row waits for the new page.
   - If Pierview finds your new page but can't confirm it yet, for example while your site is still updating, the address is filled in for you. Check it and click **Confirm it's live**. If no address is found, the row shows **Add live URL**.
   - An optimized page keeps its first live date while its address stays the same, even after a CMS change. A new address starts it over.
@@ -779,7 +781,7 @@ Check whether an article is still being written, is done, or failed. It waits up
 
 | Parameter        | Type     | Required | Description                                            |
 | ---------------- | -------- | -------- | ------------------------------------------------------ |
-| `contentId`      | `number` | Yes      | The article, from `start_content_generation`           |
+| `contentId`      | `number` | Yes      | The article, from `start_content_generation`, `save_content` or `list_content` |
 | `wait_seconds`   | `number` | No       | How long to wait for a change, 0 to 50. Default 40     |
 | `organizationId` | `number` | No       | Organization to query                                  |
 
@@ -799,7 +801,7 @@ Read a written article, or one section of it.
 | `section`        | `string` | No       | A heading from the article, to read only that section |
 | `organizationId` | `number` | No       | Organization to query                           |
 
-**Returns:** `title`, `wordCount`, `headings`, `markdown` and `editorUrl`.
+**Returns:** `title`, `wordCount`, `version`, `headings`, `markdown` and `editorUrl`. `save_content` needs the `version` to replace the whole text.
 
 ---
 
@@ -814,7 +816,7 @@ List your newest articles and where each one is. Your CMS is checked when you as
 | `limit`          | `number` | No       | How many articles, newest first, 1 to 25. Default 10  |
 | `organizationId` | `number` | No       | Organization to query                                 |
 
-**Returns:** for each article, `state` (`writing`, `failed`, `written`, `draft_in_cms`, `live`, `in_site` or `in_cms_unknown` when the CMS could not be read in time), `cms` (where it is in each CMS, with its own page address and a `note` where the state alone says too little) and `editorUrl`. An article is `live` only when WordPress, Webflow or Sanity says so. When only Framer has it, the state is `in_site`.
+**Returns:** for each article, `state` (`writing`, `failed`, `written`, `draft_in_cms`, `live`, `in_site` or `in_cms_unknown` when the CMS could not be read in time), `cms` (where it is in each CMS, with its own `state`: `draft`, `live`, `in_site`, `deleted` when it was deleted in the CMS or `unknown` when the CMS could not be read in time, its own page address and a `note` where the state alone says too little) and `editorUrl`. An article is `live` only when WordPress, Webflow or Sanity says so. When only Framer has it, the state is `in_site`.
 
 The notes you can see:
 
@@ -871,6 +873,54 @@ Save the CMS every new article goes to from now on. The AI calls it when you say
 
 ---
 
+### `save_content`
+
+<Info>
+  **Write tool.** Saves article text in Pierview. It never changes your CMS.
+  Annotated `destructiveHint`.
+</Info>
+
+Save an article's text in Pierview so it can be published. Use it for an article you or your AI tool wrote yourself, or to change one already in Pierview. It saves in Pierview only. `publish_content` saves it to your CMS.
+
+- **New article:** leave out `contentId` and pass `title` and the whole `article` as Markdown. It uses none of your plan's monthly articles, but needs an active subscription.
+- **Small change:** pass `contentId` and `edits`. Each edit replaces words that appear exactly once in the article.
+- **Whole new text:** pass `contentId`, `article` and the `version` from `get_content`. Do not send `edits` too.
+- `title`, `slug`, `metaTitle` and `metaDescription` can be changed on their own.
+
+**Parameters:**
+
+| Parameter         | Type       | Required | Description                                                                                  |
+| ----------------- | ---------- | -------- | -------------------------------------------------------------------------------------------- |
+| `contentId`       | `number`   | No       | The article to change. Leave out to save a new one                                           |
+| `title`           | `string`   | No       | The article's title. Needed for a new article                                                |
+| `article`         | `string`   | No       | The whole article as Markdown, without the title as a heading                                |
+| `edits`           | `object[]` | No       | Up to 50 small changes, made in order. Each has `find` (words copied exactly) and `replace`  |
+| `version`         | `string`   | No       | The `version` from `get_content`. Needed to replace the whole article                        |
+| `removeSections`  | `boolean`  | No       | `true` only when you agreed to lose the sections the last answer listed                      |
+| `slug`            | `string`   | No       | The page's address, in lowercase letters, numbers and hyphens                                |
+| `metaTitle`       | `string`   | No       | The page's meta title                                                                        |
+| `metaDescription` | `string`   | No       | The page's meta description                                                                  |
+| `contentType`     | `string`   | No       | For a new article, a value from `list_content_types`. Default `blog`                         |
+| `organizationId`  | `number`   | No       | Organization to update                                                                       |
+
+**Returns:** `state`. When saved: `contentId`, `title`, `version`, `wordCount`, `editorUrl`, and `inCms`, the CMSs that already hold the article.
+
+What each `state` means:
+
+| State              | Meaning                                                                                                          |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `saved`            | The article is saved in Pierview. A copy already in a CMS was not changed.                                       |
+| `read_first`       | You sent a whole new text without a `version`. Call `get_content` first.                                         |
+| `changed`          | The article changed in Pierview since that `version` was read. Nothing was saved.                                |
+| `edit_not_applied` | The words in an edit's `find` were not found exactly once. Nothing was saved.                                    |
+| `removes_sections` | The new text leaves out or renames sections. Nothing was saved, and Pierview keeps no earlier version. It saves only when you call again with `removeSections: true`, after you say yes. |
+| `not_ready`        | The article is still being written.                                                                              |
+| `not_found`        | There is no such article.                                                                                        |
+| `invalid`          | The inputs do not fit together, for example a new article without a `title`.                                     |
+| `limit`            | Your subscription is not active.                                                                                 |
+
+---
+
 ### `publish_content`
 
 <Info>
@@ -878,18 +928,20 @@ Save the CMS every new article goes to from now on. The AI calls it when you say
   Annotated `destructiveHint`.
 </Info>
 
-Save a written article to your CMS: WordPress, Webflow, Sanity or Framer. It saves a draft unless you ask for it to be published live. Framer articles are always saved as drafts, which you publish in Framer. An article that is already in your CMS is never saved over.
+Save a written article to your CMS: WordPress, Webflow, Sanity or Framer. It saves a draft unless you ask for it to be published live. Framer articles are always saved as drafts, which you publish in Framer. An article that is already in your CMS is not saved over unless you say yes. Pierview shows you what is there and what would change first, then you ask again with `existing: "replace"` and the `cmsVersion` it gave you.
 
 **Parameters:**
 
 | Parameter        | Type      | Required | Description                                                          |
 | ---------------- | --------- | -------- | -------------------------------------------------------------------- |
-| `contentId`      | `number`  | Yes      | The article to save                                                  |
+| `contentId`      | `number`  | Yes      | The article to save, from `start_content_generation`, `save_content` or `list_content` |
 | `cms`            | `string`  | No       | `wordpress`, `webflow`, `sanity` or `framer`. Only when you name one |
 | `publish`        | `boolean` | No       | `true` to publish it live. Default `false`, a draft                  |
+| `existing`       | `string`  | No       | Only for an article already in the CMS. `keep` keeps the text that is there. `replace` writes Pierview's text over it, and needs your yes |
+| `cmsVersion`     | `string`  | No       | With `replace`, the `cmsVersion` from the last answer, the one you were shown |
 | `organizationId` | `number`  | No       | Organization to update                                               |
 
-**Returns:** `state`, `cmsName`, `cmsEditUrl`, `editorUrl`, and `liveUrl` once the page is live and Pierview has its address.
+**Returns:** `state`, `cmsName`, `cmsEditUrl`, `editorUrl`, and `liveUrl` once the page is live and Pierview has its address. The `which_version`, `confirm_replace` and `changed_in_cms` answers also list the changes and say whether the post is live.
 
 What each `state` means:
 
@@ -899,10 +951,52 @@ What each `state` means:
 | `published`      | The article is live on your site.                                                                    |
 | `which_cms`      | You have more than one CMS connected. Choose one and ask again.                                      |
 | `not_connected`  | No CMS is connected, or not the one you named. Connect it on the Integrations page, then ask again.  |
-| `already_in_cms` | The article is already a draft in your CMS, so it was not saved again. Edit it there, or ask to publish it live. |
-| `already_live`   | The article is already live in WordPress, Webflow or Sanity, so it was not saved again. Edit it in your CMS. |
-| `already_in_site` | The article is in Framer and goes live when you publish your Framer site, so it was not saved again. |
+| `already_in_cms` | The article is already a draft in your CMS, so it was not saved again. Edit it there, ask to publish it live, or ask to replace it with `existing: "replace"`. |
+| `already_live`   | The article is already live in WordPress, Webflow or Sanity, so it was not saved again. Edit it in your CMS, or ask to replace it with `existing: "replace"`. |
+| `already_in_site` | The article is in Framer and goes live when you publish your Framer site, so it was not saved again. Edit it in Framer, or ask to replace it with `existing: "replace"`. |
+| `which_version`  | You asked to publish a WordPress, Webflow or Sanity post that is not live yet, and its draft in your CMS differs from Pierview's article. Nothing was published. Choose: `existing: "keep"` publishes the CMS version. `existing: "replace"` with the `cmsVersion` publishes Pierview's. |
+| `confirm_replace` | You sent `existing: "replace"` without a `cmsVersion`. Nothing was saved. Pierview shows what is in your CMS now and what would replace it, then you ask again with the `cmsVersion`. |
+| `changed_in_cms` | You sent `existing: "replace"` with a `cmsVersion`, but the post changed in your CMS since. Nothing was saved. Look at the new changes and ask again with the new `cmsVersion`. |
+| `live_needs_publish` | Replacing a live WordPress post would change the live page at once, because WordPress keeps no draft beside a live post. Nothing was saved. Say yes, then ask again with `publish: true` as well. |
+| `changed`        | The post changed in your CMS while saving or publishing, so nothing was saved. Check it there. |
+| `rejected`       | Your CMS did not accept the article. |
+| `not_ready`      | The article is still being written, or failed. |
+| `not_found`      | There is no such article. |
 | `reconnect`      | Pierview's connection to your CMS expired or lost access. Reconnect it on the Integrations page.     |
+
+---
+
+### `unpublish_content`
+
+<Info>
+  **Write tool.** Takes an article off your live site. Annotated `destructiveHint`.
+</Info>
+
+Take an article that is live in WordPress, Webflow or Sanity off your site. It stays in your CMS as a draft and in Pierview, and `publish_content` with `publish: true` puts it live again. The AI calls it only when you ask to unpublish that article. Framer posts are taken offline in Framer.
+
+**Parameters:**
+
+| Parameter        | Type     | Required | Description                                                        |
+| ---------------- | -------- | -------- | ------------------------------------------------------------------ |
+| `contentId`      | `number` | Yes      | The article to take off your site                                  |
+| `cms`            | `string` | No       | `wordpress`, `webflow`, `sanity` or `framer`. Only when you name one |
+| `organizationId` | `number` | No       | Organization to update                                             |
+
+**Returns:** `state` and a `note`.
+
+What each `state` means:
+
+| State              | Meaning                                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `unpublished`      | The article is off your site. Its row on the Actions page shows Unpublished and Pierview stops measuring it.             |
+| `already_draft`    | It is a draft in your CMS, so it is not on your site. For Framer, an older version may still be live until your next site publish. |
+| `unpublish_in_cms` | The CMS has no way to take one post offline from outside, so you do it there. Framer returns this for a post that is in your site. |
+| `not_in_cms`       | Pierview never saved the article to that CMS, or it was deleted there.                                                   |
+| `which_cms`        | The article is in more than one CMS. Choose one and ask again.                                                           |
+| `changed`          | The post changed in your CMS just then, so it was left live. Check it there and try again.                               |
+| `rejected`         | Your CMS did not take the post offline. Do it in your CMS, or try again later.                                           |
+| `reconnect`        | Pierview's connection to your CMS expired or lost access. Reconnect it on the Integrations page.                         |
+| `not_found`        | There is no such article.                                                                                                |
 
 ---
 
