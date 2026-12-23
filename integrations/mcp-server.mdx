@@ -189,6 +189,8 @@ Say "don't ask me first" to skip the review and get the article straight away.
 - **Wrote the article yourself?** Ask the AI to save it with `save_content`. It goes into Pierview so you can publish it to your CMS like any other article.
 - **Live publishes are logged.** Each one appears on the Actions page, marked "via Pierview MCP". Drafts are not logged there.
   - If you unpublish an article with `unpublish_content`, its row shows Unpublished and Pierview stops measuring it.
+  - If you publish that article again on the same CMS, its row opens again and is dated from the new publish.
+  - If you unpublish an article directly in your CMS, its row stays live. Pierview only closes a row when you unpublish through Pierview.
   - Each article has one row. If you publish it again on a different CMS, the old CMS's page and live date are cleared and the row waits for the new page.
   - If Pierview finds your new page but can't confirm it yet, for example while your site is still updating, the address is filled in for you. Check it and click **Confirm it's live**. If no address is found, the row shows **Add live URL**.
   - An optimized page keeps its first live date while its address stays the same, even after a CMS change. A new address starts it over.
@@ -665,7 +667,7 @@ Read your Content Creation page: the unwritten topics, newest first, and the pla
 | `limit`          | `number` | No       | How many topics to return, 1 to 20. Default 10     |
 | `organizationId` | `number` | No       | Organization to query                              |
 
-**Returns:** without a `planId`: `topics` (each with `planId`, `topic` and `contentType`), `more`, which is true when there are more unwritten topics than returned, and `waiting`, the plans waiting for a title or an outline. With a `planId`: that `plan`, with its `topic`, `contentType`, `stage`, `title`, `titles`, `outline`, `contentId` once it is being written, `working` while Pierview is still making a title or outline, and `planUrl`. The `state` is `found`, or `not_found` when there is no such plan.
+**Returns:** without a `planId`: `topics` (each with `planId`, `topic` and `contentType`), `more`, which is true when there are more unwritten topics than returned, and `waiting`, the plans waiting for a title or an outline. With a `planId`: that `plan`, with its `topic`, `contentType`, `stage`, `title`, `titles`, `outline`, `contentId` once it is being written, `working` while Pierview is still making a title or outline, and `planUrl`. If the plan's article failed, `stage` is `error` and a `note` says to call `start_content_generation` with the same `planId` to write it again. The `state` is `found`, or `not_found` when there is no such plan.
 
 ---
 
@@ -747,7 +749,7 @@ What each `state` means:
 | State       | Meaning                                                                                                   |
 | ----------- | --------------------------------------------------------------------------------------------------------- |
 | `titles`    | Five titles were made and saved to the plan.                                                              |
-| `outline`   | The outline was made or your edited outline was saved.                                                    |
+| `outline`   | The outline was made or your edited outline was saved. For a plan whose article failed, a `planId` alone gives its saved outline, with a `note` to call `start_content_generation` again. |
 | `working`   | Pierview is still making it. Read the plan with `get_content_plan`.                                       |
 | `none`      | No titles or outline could be made right now.                                                             |
 | `limit`     | Your plan's monthly content limit is used up.                                                             |
@@ -764,7 +766,7 @@ What each `state` means:
   plan's monthly content limit. Annotated `destructiveHint`.
 </Info>
 
-Start writing an article with Pierview's writer, the same one as the Content Creation page, using your brand kit. Pass a `planId` from `plan_article` to write from its saved title and outline, or a `title` and `outline` of your own. Writing takes a few minutes, so this answers right away with a `contentId`. Call `get_content_status` with it. Starting the same plan twice writes one article, and calling again with the same title within 10 minutes returns the same article. The article also shows on the Create page, and is saved in Pierview only until you save it to your CMS with `publish_content`.
+Start writing an article with Pierview's writer, the same one as the Content Creation page, using your brand kit. Pass a `planId` from `plan_article` to write from its saved title and outline, or a `title` and `outline` of your own. Writing takes a few minutes, so this answers right away with a `contentId`. Call `get_content_status` with it. Starting the same plan twice writes one article, and calling again with the same title within 10 minutes returns the same article. If the article fails, start the same `planId` again to write it again, with a new `contentId`. A plan that stays at `starting` for more than 3 minutes without an article counts as failed, so it can be started again too. The article also shows on the Create page, and is saved in Pierview only until you save it to your CMS with `publish_content`.
 
 **Parameters:**
 
@@ -971,7 +973,17 @@ Save a written article to your CMS: WordPress, Webflow, Sanity or Framer. It sav
 | `cmsVersion`     | `string`  | No       | With `replace`, the `cmsVersion` from the last answer, the one you were shown |
 | `organizationId` | `number`  | No       | Organization to update                                               |
 
-**Returns:** `state`, `cmsName`, `cmsEditUrl`, `editorUrl`, a `note`, and `liveUrl` once the page is live and Pierview has its address. When published, also `actionsUrl`, `pageCheck` (`confirmed`, `title_differs`, `blocked` or `not_open`) and a `pageNote` saying what the check found. The `already_` answers also give `differsFromPierview` and a `cmsVersion`. The `which_version`, `confirm_replace` and `changed_in_cms` answers also list the changes and say whether the post is live.
+**Returns:** `state`, then:
+
+- `draft_saved`, `published`, `already_in_cms`, `already_live`, `already_in_site` and `changed`: `cmsName`, `cmsEditUrl`, `editorUrl`, a `note`, and `liveUrl` once the page is live and Pierview has its address.
+- `which_version`, `confirm_replace`, `changed_in_cms` and `live_needs_publish`: `cmsName`, `cmsEditUrl`, `editorUrl`, a `message` and a `cmsVersion`.
+- `not_found`: a `message`. `not_ready`: a `message` and `editorUrl`.
+- `which_cms`: `options`, the connected CMSs.
+- `not_connected`: a `message` and `integrationsUrl`. With a CMS named, also `cms` and its `docsUrl`. With none named, `guides`, the setup guide for each CMS.
+- `rejected`: `cms`, a `message` and `editorUrl`.
+- `reconnect`: `cms`, a `message`, `integrationsUrl` and `docsUrl`.
+
+When published, also `actionsUrl`, `pageCheck` (`confirmed`, `title_differs`, `blocked` or `not_open`) and a `pageNote` saying what the check found. The `already_` answers also give `differsFromPierview` and a `cmsVersion`. The `which_version`, `confirm_replace` and `changed_in_cms` answers also list the changes and say whether the post is live.
 
 What each `state` means:
 
