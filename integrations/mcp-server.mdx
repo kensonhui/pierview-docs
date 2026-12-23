@@ -12,7 +12,7 @@ author: "Pierview AI"
 
 ## Overview
 
-The Pierview connector lets Claude on the web, Desktop, mobile, Claude Code, and ChatGPT query your AI visibility data directly. Ask questions about your citations, key metrics, and competitor mentions without leaving your workflow. You can also read and edit your [brand kit](#update_brand_kit) — have Claude structure your brand guidelines and save them back to Pierview.
+The Pierview connector lets Claude on the web, Desktop, mobile, Claude Code, and ChatGPT query your AI visibility data directly. Ask questions about your citations, key metrics, and competitor mentions without leaving your workflow. It can also have Pierview write articles for you and save them to your CMS, as a draft or live. See [Write and publish an article](#write-and-publish-an-article). You can also read and edit your [brand kit](#update_brand_kit) — have Claude structure your brand guidelines and save them back to Pierview.
 
 Authentication is secured using OAuth with OIDC with PKCE.
 
@@ -156,9 +156,51 @@ Authentication is secured using OAuth with OIDC with PKCE.
   </Tab>
 </Tabs>
 
+## Write and publish an article
+
+You can have Pierview write an article from your AI tool and save it to your CMS, without opening the dashboard.
+
+<Steps>
+  <Step title="Connect your CMS">
+    In Pierview, go to [Settings → Integrations](https://pierview.ai/dashboard/configuration/integrations) and connect your CMS. Follow the setup guide for yours: [WordPress](/integrations/wordpress-integration), [Webflow](/integrations/webflow-integration), [Sanity](/integrations/sanity-integration) or [Framer](/integrations/framer-integration).
+  </Step>
+  <Step title="Ask for an article">
+    For example, "Write an article about choosing a CRM". You can also ask the AI to pick a topic from your data, such as a prompt where AI never mentions you.
+  </Step>
+  <Step title="Review the plan">
+    The AI normally shows you a title, other title ideas and an outline first. Ask for changes, such as "Add a pricing section". When you are happy, say "Looks good, write it". Pierview writes the article with your brand kit. It takes a few minutes.
+  </Step>
+  <Step title="Save it to your CMS">
+    Ask the AI to show you the article, or open it in the Pierview editor from the link it gives you. Then ask, for example, "Save it to WordPress as a draft", or ask it to publish it.
+  </Step>
+</Steps>
+
+Say "don't ask me first" to skip the review and get the article straight away.
+
+### What to know
+
+- **Plans are saved in Pierview.** Titles and outlines show on Content Creation > Create. You can start in your AI tool and finish there, or the other way round.
+- **Drafts are the default.** An article goes live only when you ask for it to be published.
+- **Framer articles are always saved as drafts.** Publish them in Framer. Publishing a Framer project publishes the whole site, so Pierview never does it for you. For the same reason, Pierview never shows a Framer article as live. It shows it as in your site (`in_site`).
+- **More than one CMS connected?** The AI asks which one to use. Say "always use WordPress" to save your choice for every new article.
+- **No CMS connected?** The AI gives you the Integrations link and the setup guide. The article stays saved in Pierview, so once you connect your CMS it is saved there without being written again.
+- **Pierview does not overwrite an article already in your CMS unless you say yes.** It shows you what is in your CMS and what would change first. Only then does `publish_content` with `existing: "replace"` write Pierview's text over it. Edits you made in your CMS are safe until you agree.
+- **Articles Pierview writes count toward your plan's monthly content limit.** An article you or your AI tool wrote and saved with `save_content` uses none of them.
+- **Wrote the article yourself?** Ask the AI to save it with `save_content`. It goes into Pierview so you can publish it to your CMS like any other article.
+- **Live publishes are logged.** Each one appears on the Actions page, marked "via Pierview MCP". Drafts are not logged there.
+  - If you unpublish an article with `unpublish_content`, its row shows Unpublished and Pierview stops measuring it.
+  - If you publish that article again on the same CMS, its row opens again and is dated from the new publish.
+  - If you unpublish an article directly in your CMS, its row stays live. Pierview only closes a row when you unpublish through Pierview.
+  - Each article has one row. If you publish it again on a different CMS, the old CMS's page and live date are cleared and the row waits for the new page.
+  - If Pierview finds your new page but can't confirm it yet, for example while your site is still updating, the address is filled in for you. Check it and click **Confirm it's live**. If no address is found, the row shows **Add live URL**.
+  - An optimized page keeps its first live date while its address stays the same, even after a CMS change. A new address starts it over.
+  - A page published outside Pierview is found by the daily check of your site.
+
 ## Available Tools
 
 All data tools accept an optional `organizationId` parameter. If omitted, your default organization is used. Call `list_organizations` first to see your available organizations.
+
+If something goes wrong on Pierview's side, a content tool answers with `state: error` and "Something went wrong. Try again later." If you do not have access to the organization, it answers with an `error` message instead.
 
 ### `list_organizations`
 
@@ -613,6 +655,399 @@ Generate a complete performance report for your brand over any date range (a ful
 
 ---
 
+### `get_content_plan`
+
+Read your Content Creation page: the unwritten topics, newest first, and the plans waiting for a title or an outline. With a `planId` it reads that one plan. The AI uses this to pick what to write when you leave the topic to it, and to read a plan whose call took too long.
+
+**Parameters:**
+
+| Parameter        | Type     | Required | Description                                        |
+| ---------------- | -------- | -------- | -------------------------------------------------- |
+| `planId`         | `number` | No       | One plan to read, from `plan_article`              |
+| `limit`          | `number` | No       | How many topics to return, 1 to 20. Default 10     |
+| `organizationId` | `number` | No       | Organization to query                              |
+
+**Returns:** without a `planId`: `topics` (each with `planId`, `topic` and `contentType`), `more`, which is true when there are more unwritten topics than returned, and `waiting`, the plans waiting for a title or an outline. With a `planId`: that `plan`, with its `topic`, `contentType`, `stage`, `title`, `titles`, `outline`, `contentId` once it is being written, `working` while Pierview is still making a title or outline, and `planUrl`. If the plan's article failed, `stage` is `error` and a `note` says to call `start_content_generation` with the same `planId` to write it again. The `state` is `found`, or `not_found` when there is no such plan.
+
+---
+
+### `find_topic_ideas`
+
+<Info>
+  **Write tool.** Saves new topics to your content sheet. Annotated `destructiveHint`.
+</Info>
+
+Find new topics backed by your own data (prompts where AI rarely mentions you, competitors that are mentioned, cited pages and search demand), the same way **Generate Suggestions** does on the Content Creation page, and save them to your content sheet. It takes a minute or two, so it answers right away. Call `get_topic_ideas` to get the topics.
+
+**Parameters:**
+
+| Parameter        | Type     | Required | Description            |
+| ---------------- | -------- | -------- | ---------------------- |
+| `organizationId` | `number` | No       | Organization to update |
+
+**Returns:** `state` (`started`, or `already_running` when a search is already going). Then call `get_topic_ideas`.
+
+---
+
+### `get_topic_ideas`
+
+Check on `find_topic_ideas` and get the topics it saved. It waits up to `wait_seconds` for the search to finish before answering.
+
+**Parameters:**
+
+| Parameter        | Type     | Required | Description                                             |
+| ---------------- | -------- | -------- | ------------------------------------------------------- |
+| `wait_seconds`   | `number` | No       | How long to wait for it to finish, 0 to 50. Default 40  |
+| `organizationId` | `number` | No       | Organization to query                                   |
+
+**Returns:** `state` (`none`, `running`, `done` or `failed`). When done: `added`, `topics` (each with `planId`, `topic`, `contentType` and `reason`) and `next`. When running: `steps`. When failed: a `message`. Pass a topic's `planId` to `plan_article`.
+
+---
+
+### `list_content_types`
+
+List the content types and article intents Pierview can write, the same choices as the Content Creation page, with a line on what each one is.
+
+**Parameters:** None
+
+**Returns:** `contentTypes` (each with `value`, `label`, `description` and `defaultIntent`) and `intents`.
+
+---
+
+### `plan_article`
+
+<Info>
+  **Write tool.** Saves a plan as a row on your Content Creation page. It never
+  removes or overwrites anything, so it is not annotated `destructiveHint`.
+</Info>
+
+Plan an article before it is written, the same steps as Content Creation > Create: it suggests five titles for a topic, makes an outline for the chosen title, and saves your edits to the outline. Each plan is saved in Pierview, so you can start in your AI tool and finish on the Create page, or the other way round. A call that takes too long keeps running in Pierview. Read it with `get_content_plan`.
+
+What to pass:
+
+- `topic`, or a `planId` alone, gives five titles.
+- `planId` and `title`, or a `title` alone, gives the outline.
+- `planId` and `outline` saves an edited outline.
+
+**Parameters:**
+
+| Parameter        | Type       | Required | Description                                                              |
+| ---------------- | ---------- | -------- | ------------------------------------------------------------------------ |
+| `topic`          | `string`   | No       | A new topic to get titles for. Not with a `planId`                       |
+| `planId`         | `number`   | No       | The plan to continue, from `plan_article` or `get_content_plan`          |
+| `title`          | `string`   | No       | The title to plan                                                        |
+| `outline`        | `string`   | No       | An edited outline as Markdown headings. Needs a `planId`                 |
+| `contentType`    | `string`   | No       | A value from `list_content_types`. Default `blog`                        |
+| `keywords`       | `string[]` | No       | Up to 10 keywords, for this call only                                    |
+| `wordCount`      | `number`   | No       | Target length, 300 to 5000 words, for this call only                     |
+| `organizationId` | `number`   | No       | Organization to update                                                   |
+
+**Returns:** `state`, `planId` and `planUrl`, a link to the plan on the Create page. With titles: `topic` and `titles`. With an outline: `title`, `titles` and `outline`.
+
+What each `state` means:
+
+| State       | Meaning                                                                                                   |
+| ----------- | --------------------------------------------------------------------------------------------------------- |
+| `titles`    | Five titles were made and saved to the plan.                                                              |
+| `outline`   | The outline was made or your edited outline was saved. For a plan whose article failed, a `planId` alone gives its saved outline, with a `note` to call `start_content_generation` again. |
+| `working`   | Pierview is still making it. Read the plan with `get_content_plan`.                                       |
+| `none`      | No titles or outline could be made right now.                                                             |
+| `limit`     | Your plan's monthly content limit is used up.                                                             |
+| `writing`   | The plan is already being written as an article, so it can't be changed. Use `get_content_status` or `get_content_plan`. |
+| `not_found` | There is no such plan.                                                                                    |
+| `invalid`   | The inputs do not fit together, for example a `topic` with a `planId`.                                    |
+
+---
+
+### `start_content_generation`
+
+<Info>
+  **Write tool.** Writes a new article in Pierview, which counts toward your
+  plan's monthly content limit. Annotated `destructiveHint`.
+</Info>
+
+Start writing an article with Pierview's writer, the same one as the Content Creation page, using your brand kit. Pass a `planId` from `plan_article` to write from its saved title and outline, or a `title` and `outline` of your own. Writing takes a few minutes, so this answers right away with a `contentId`. Call `get_content_status` with it. Starting the same plan twice writes one article, and calling again with the same title within 10 minutes returns the same article. If the article fails, start the same `planId` again to write it again, with a new `contentId`. A plan that stays at `starting` for more than 3 minutes without an article counts as failed, so it can be started again too. The article also shows on the Create page, and is saved in Pierview only until you save it to your CMS with `publish_content`.
+
+**Parameters:**
+
+| Parameter           | Type       | Required | Description                                                                 |
+| ------------------- | ---------- | -------- | --------------------------------------------------------------------------- |
+| `planId`            | `number`   | No       | A plan from `plan_article`. Writes from its saved title and outline          |
+| `title`             | `string`   | Without a `planId` | The article's title (up to 300 characters). Not with a `planId`   |
+| `outline`           | `string`   | Without a `planId` | The outline as Markdown headings, one per line (up to 20,000 characters). Not with a `planId` |
+| `contentType`       | `string`   | No       | A value from `list_content_types`. Default `blog`                           |
+| `articleIntent`     | `string`   | No       | `informational`, `educational`, `promotional` or `news`                     |
+| `prompts`           | `string[]` | No       | Up to 20 AI search prompts the article should answer (up to 500 characters each) |
+| `keywords`          | `string[]` | No       | Up to 20 search keywords to cover (up to 120 characters each)               |
+| `targetKeyword`     | `string`   | No       | The one Google keyword the article targets (up to 200 characters)           |
+| `additionalContext` | `string`   | No       | Anything else the writer should know (up to 5,000 characters)               |
+| `wordCount`         | `number`   | No       | Target length, 300 to 5000 words                                            |
+| `includeTable`      | `boolean`  | No       | Whether the article may include a table. Default `true`                     |
+| `buyerPageUrl`      | `string`   | No       | A page on your site the article should link to once                         |
+| `organizationId`    | `number`   | No       | Organization to update                                                      |
+
+**Returns:** `state`. When started: `contentId`, `status`, `editorUrl`, the article's link in the Pierview editor, and, with a `planId`, `planId` and `planUrl`. Starting the same plan or title again also adds a `note` that this is the same article.
+
+What each `state` means:
+
+| State       | Meaning                                                                                              |
+| ----------- | ---------------------------------------------------------------------------------------------------- |
+| `started`   | The article is being written. Call `get_content_status` with its `contentId`.                        |
+| `starting`  | This plan is already being started. Read it with `get_content_plan` in a moment for its `contentId`. |
+| `not_ready` | The plan has no outline yet. Call `plan_article` with its `planId` and a title first.                |
+| `limit`     | Your plan's monthly content limit is used up.                                                        |
+| `not_found` | There is no such plan.                                                                               |
+| `invalid`   | The inputs do not fit together, for example a `planId` sent with a `title`, or no `planId` and no `title` and `outline`. |
+
+---
+
+### `get_content_status`
+
+Check whether an article is still being written, is done, or failed. It waits up to `wait_seconds` for a change before answering.
+
+**Parameters:**
+
+| Parameter        | Type     | Required | Description                                            |
+| ---------------- | -------- | -------- | ------------------------------------------------------ |
+| `contentId`      | `number` | Yes      | The article, from `start_content_generation`, `save_content` or `list_content` |
+| `wait_seconds`   | `number` | No       | How long to wait for a change, 0 to 50. Default 40     |
+| `organizationId` | `number` | No       | Organization to query                                  |
+
+**Returns:** `state` (`writing`, `done`, `failed` or `not_found`), with the `contentId`. While writing: `stage` and `progress` (`done` and `total` steps). When done: `title`, `wordCount`, `summary` and `editorUrl`. When failed: a `message` and `editorUrl`. When not found: a `message`.
+
+---
+
+### `get_content`
+
+Read a written article, or one section of it.
+
+**Parameters:**
+
+| Parameter        | Type     | Required | Description                                     |
+| ---------------- | -------- | -------- | ----------------------------------------------- |
+| `contentId`      | `number` | Yes      | The article to read                             |
+| `section`        | `string` | No       | A heading from the article, to read only that section. It must match a whole heading, ignoring case and without the #. |
+| `organizationId` | `number` | No       | Organization to query                           |
+
+**Returns:** `state` (`found`, `not_found`, `not_ready` or `no_such_section`). When found: `contentId`, `title`, `status`, `version`, `slug`, `metaTitle`, `metaDescription`, `wordCount`, `headings` (each with its `text` and `level`), `markdown`, `editorUrl` and, when you asked for one, `section`. `save_content` needs the `version` to replace the whole text. `not_ready` means the article is still being written. `no_such_section` lists the article's `headings`.
+
+---
+
+### `list_content`
+
+List your newest articles and where each one is. Your CMS is checked when you ask, so a post you published or deleted there since shows as it is now.
+
+**Parameters:**
+
+| Parameter        | Type     | Required | Description                                           |
+| ---------------- | -------- | -------- | ----------------------------------------------------- |
+| `limit`          | `number` | No       | How many articles, newest first, 1 to 25. Default 10  |
+| `organizationId` | `number` | No       | Organization to query                                 |
+
+**Returns:** `articles`, and for each one its `contentId`, `title`, `contentType`, `createdAt`, `state` (`writing`, `failed`, `written`, `draft_in_cms`, `live`, `in_site` or `in_cms_unknown` when the CMS could not be read in time), `cms` (where it is in each CMS, with its own `state`: `draft`, `live`, `in_site`, `deleted` when it was deleted in the CMS or `unknown` when the CMS could not be read in time, its own page address as `liveUrl`, `cmsEditUrl` and a `note` where the state alone says too little) and `editorUrl`. An article is `live` only when WordPress, Webflow or Sanity says so. When only Framer has it, the state is `in_site`.
+
+The notes you can see:
+
+- Framer, not a draft: "In Framer. Goes live when you publish your site."
+- Framer, a draft: "Draft in Framer. An older version may still be live until your next site publish."
+- Webflow, live with a draft: "Live, with changes waiting in draft."
+
+---
+
+### `list_connections`
+
+Show which CMS is connected to Pierview, your saved default for new articles, and the Integrations link. You connect a CMS on the Integrations page, not through this tool.
+
+**Parameters:**
+
+| Parameter        | Type     | Required | Description           |
+| ---------------- | -------- | -------- | --------------------- |
+| `organizationId` | `number` | No       | Organization to query |
+
+**Returns:** `state`, `cms`, `savedDefault` and `integrationsUrl`. `cms` has WordPress, Webflow, Sanity and Framer, each with its `name` and whether it is `connected`. A connected one has its `site`. One that is not connected has the `docsUrl` of its setup guide. `connected` means you saved a connection. It is not checked against the CMS here, so `publish_content` can still answer `reconnect`. `savedDefault` is empty when the saved CMS is no longer connected.
+
+---
+
+### `find_post_home`
+
+Show where new articles go, from your saved choice.
+
+**Parameters:**
+
+| Parameter        | Type     | Required | Description           |
+| ---------------- | -------- | -------- | --------------------- |
+| `organizationId` | `number` | No       | Organization to query |
+
+**Returns:** `state`, then:
+
+- `saved`: `to`, the place new articles go, `cms`, whether it is still `connected`, and `setBy`, who saved it.
+- `found_by_check`: `to` and a `note`. Pierview found this from where your recent posts appear. It is used for publishing only once you choose it with `set_post_home` or in Settings.
+- `none`: a `note`. Nothing is saved, so `publish_content` uses the only connected CMS or asks which one.
+
+---
+
+### `set_post_home`
+
+<Info>
+  **Write tool.** Changes where every new article goes. Annotated `destructiveHint`.
+</Info>
+
+Save the CMS every new article goes to from now on. The AI calls it when you say so for every article, for example "always use WordPress". The CMS must already be connected.
+
+**Parameters:**
+
+| Parameter        | Type     | Required | Description                                          |
+| ---------------- | -------- | -------- | ---------------------------------------------------- |
+| `cms`            | `string` | Yes      | `wordpress`, `webflow`, `sanity` or `framer`         |
+| `organizationId` | `number` | No       | Organization to update                               |
+
+**Returns:** `state` and `to`. When `saved`, also a `line` saying what was saved. When `not_connected`, also a `message`, `integrationsUrl` and `docsUrl`, because the CMS must already be connected.
+
+---
+
+### `save_content`
+
+<Info>
+  **Write tool.** Saves article text in Pierview. It never changes your CMS.
+  Annotated `destructiveHint`.
+</Info>
+
+Save an article's text in Pierview so it can be published. Use it for an article you or your AI tool wrote yourself, or to change one already in Pierview. It saves in Pierview only. `publish_content` saves it to your CMS.
+
+- **New article:** leave out `contentId` and pass `title` and the whole `article` as Markdown. It uses none of your plan's monthly articles, but needs an active subscription.
+- **Small change:** pass `contentId` and `edits`. Each edit replaces words that appear exactly once in the article.
+- **Whole new text:** pass `contentId`, `article` and the `version` from `get_content`. Do not send `edits` too.
+- `title`, `slug`, `metaTitle` and `metaDescription` can be changed on their own.
+
+**Parameters:**
+
+| Parameter         | Type       | Required | Description                                                                                  |
+| ----------------- | ---------- | -------- | -------------------------------------------------------------------------------------------- |
+| `contentId`       | `number`   | No       | The article to change. Leave out to save a new one                                           |
+| `title`           | `string`   | No       | The article's title. Needed for a new article                                                |
+| `article`         | `string`   | No       | The whole article as Markdown, without the title as a heading                                |
+| `edits`           | `object[]` | No       | Up to 50 small changes, made in order. Each has `find` (words copied exactly) and `replace`  |
+| `version`         | `string`   | No       | The `version` from `get_content`. Needed to replace the whole article                        |
+| `removeSections`  | `boolean`  | No       | `true` only when you agreed to lose the sections the last answer listed                      |
+| `slug`            | `string`   | No       | The page's address, in lowercase letters, numbers and hyphens                                |
+| `metaTitle`       | `string`   | No       | The page's meta title                                                                        |
+| `metaDescription` | `string`   | No       | The page's meta description                                                                  |
+| `contentType`     | `string`   | No       | For a new article, a value from `list_content_types`. Default `blog`                         |
+| `organizationId`  | `number`   | No       | Organization to update                                                                       |
+
+**Returns:** `state`. When saved: `contentId`, `title`, `version`, `wordCount`, `editorUrl`, and `inCms`, the CMSs that already hold the article.
+
+What each `state` means:
+
+| State              | Meaning                                                                                                          |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `saved`            | The article is saved in Pierview. A copy already in a CMS was not changed.                                       |
+| `read_first`       | You sent a whole new text without a `version`. Call `get_content` first.                                         |
+| `changed`          | The article changed in Pierview since that `version` was read. Nothing was saved.                                |
+| `edit_not_applied` | The words in an edit's `find` were not found exactly once. Nothing was saved.                                    |
+| `removes_sections` | The new text leaves out or renames sections. Nothing was saved, and Pierview keeps no earlier version. It saves only when you call again with `removeSections: true`, after you say yes. |
+| `not_ready`        | The article is still being written.                                                                              |
+| `not_found`        | There is no such article.                                                                                        |
+| `invalid`          | The inputs do not fit together, for example a new article without a `title`.                                     |
+| `limit`            | Your subscription is not active.                                                                                 |
+
+---
+
+### `publish_content`
+
+<Info>
+  **Write tool.** Saves an article to your CMS, and can publish it live.
+  Annotated `destructiveHint`.
+</Info>
+
+Save a written article to your CMS: WordPress, Webflow, Sanity or Framer. It saves a draft unless you ask for it to be published live. Framer articles are always saved as drafts, which you publish in Framer. An article that is already in your CMS is not saved over unless you say yes. Pierview shows you what is there and what would change first, then you ask again with `existing: "replace"` and the `cmsVersion` it gave you.
+
+**Parameters:**
+
+| Parameter        | Type      | Required | Description                                                          |
+| ---------------- | --------- | -------- | -------------------------------------------------------------------- |
+| `contentId`      | `number`  | Yes      | The article to save, from `start_content_generation`, `save_content` or `list_content` |
+| `cms`            | `string`  | No       | `wordpress`, `webflow`, `sanity` or `framer`. Only when you name one |
+| `publish`        | `boolean` | No       | `true` to publish it live. Default `false`, a draft                  |
+| `existing`       | `string`  | No       | Only for an article already in the CMS. `keep` keeps the text that is there. With `publish: true`, it also puts a live Webflow or Sanity post's waiting draft edit live. `replace` writes Pierview's text over it, and needs your yes |
+| `cmsVersion`     | `string`  | No       | With `replace`, the `cmsVersion` from the last answer, the one you were shown |
+| `organizationId` | `number`  | No       | Organization to update                                               |
+
+**Returns:** `state`, then:
+
+- `draft_saved`, `published`, `already_in_cms`, `already_live`, `already_in_site` and `changed`: `cmsName`, `cmsEditUrl`, `editorUrl`, a `note`, and `liveUrl` once the page is live and Pierview has its address.
+- `which_version`, `confirm_replace`, `changed_in_cms` and `live_needs_publish`: `cmsName`, `cmsEditUrl`, `editorUrl`, a `message` and a `cmsVersion`.
+- `not_found`: a `message`. `not_ready`: a `message` and `editorUrl`.
+- `which_cms`: `options`, the connected CMSs.
+- `not_connected`: a `message` and `integrationsUrl`. With a CMS named, also `cms` and its `docsUrl`. With none named, `guides`, the setup guide for each CMS.
+- `rejected`: `cms`, a `message` and `editorUrl`.
+- `reconnect`: `cms`, a `message`, `integrationsUrl` and `docsUrl`.
+
+When published, also `actionsUrl`, `pageCheck` (`confirmed`, `title_differs`, `blocked` or `not_open`) and a `pageNote` saying what the check found. The `already_` answers also give `differsFromPierview` and a `cmsVersion`. The `which_version`, `confirm_replace` and `changed_in_cms` answers also list the changes and say whether the post is live.
+
+What each `state` means:
+
+| State            | Meaning                                                                                              |
+| ---------------- | ---------------------------------------------------------------------------------------------------- |
+| `draft_saved`    | The article is a draft in your CMS. Nothing is live yet.                                             |
+| `published`      | The article is live on your site.                                                                    |
+| `which_cms`      | You have more than one CMS connected. Choose one and ask again.                                      |
+| `not_connected`  | No CMS is connected, or not the one you named. Connect it on the Integrations page, then ask again.  |
+| `already_in_cms` | The article is already a draft in your CMS, so it was not saved again. Edit it there, ask to publish it live, or ask to replace it with `existing: "replace"`. |
+| `already_live`   | The article is already live in WordPress, Webflow or Sanity, so it was not saved again. Edit it in your CMS, or ask to replace it with `existing: "replace"`. |
+| `already_in_site` | The article is in Framer and goes live when you publish your Framer site, so it was not saved again. Edit it in Framer, or ask to replace it with `existing: "replace"`. |
+| `which_version`  | You asked to publish a WordPress, Webflow or Sanity post that is not live yet, and its draft in your CMS differs from Pierview's article. Nothing was published. Choose: `existing: "keep"` publishes the CMS version. `existing: "replace"` with the `cmsVersion` publishes Pierview's. |
+| `confirm_replace` | You sent `existing: "replace"` without a `cmsVersion`. Nothing was saved. Pierview shows what is in your CMS now and what would replace it, then you ask again with the `cmsVersion`. |
+| `changed_in_cms` | You sent `existing: "replace"` with a `cmsVersion`, but the post changed in your CMS since. Nothing was saved. Look at the new changes and ask again with the new `cmsVersion`. |
+| `live_needs_publish` | Replacing a live WordPress post would change the live page at once, because WordPress keeps no draft beside a live post. Nothing was saved. Say yes, then ask again with `existing: "replace"`, the `cmsVersion` and `publish: true`. |
+| `changed`        | The post changed in your CMS while saving or publishing, so nothing was saved. Check it there. |
+| `rejected`       | Your CMS did not accept the article. |
+| `not_ready`      | The article is still being written, or failed. |
+| `not_found`      | There is no such article. |
+| `reconnect`      | Pierview's connection to your CMS expired or lost access. Reconnect it on the Integrations page.     |
+
+---
+
+### `unpublish_content`
+
+<Info>
+  **Write tool.** Takes an article off your live site. Annotated `destructiveHint`.
+</Info>
+
+Take an article that is live in WordPress, Webflow or Sanity off your site. It stays in your CMS as a draft and in Pierview, and `publish_content` with `publish: true` puts it live again. The AI calls it only when you ask to unpublish that article. Framer posts are taken offline in Framer.
+
+**Parameters:**
+
+| Parameter        | Type     | Required | Description                                                        |
+| ---------------- | -------- | -------- | ------------------------------------------------------------------ |
+| `contentId`      | `number` | Yes      | The article to take off your site                                  |
+| `cms`            | `string` | No       | `wordpress`, `webflow`, `sanity` or `framer`. Only when you name one |
+| `organizationId` | `number` | No       | Organization to update                                             |
+
+**Returns:** `state`, then:
+
+- `unpublished`, `already_draft`, `unpublish_in_cms` and `changed`: a `note`, `cmsName`, `cmsEditUrl` and `editorUrl`.
+- `not_found` and `not_in_cms`: a `message`.
+- `which_cms`: `options`, the CMSs the article is in.
+- `rejected`: a `message` and `editorUrl`.
+- `reconnect`: a `message`, `integrationsUrl` and `docsUrl`.
+
+What each `state` means:
+
+| State              | Meaning                                                                                                                  |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------ |
+| `unpublished`      | The article is off your site. Its row on the Actions page shows Unpublished and Pierview stops measuring it.             |
+| `already_draft`    | It is a draft in your CMS, so it is not on your site. For Framer, an older version may still be live until your next site publish. |
+| `unpublish_in_cms` | The CMS has no way to take one post offline from outside, so you do it there. Framer returns this for a post that is in your site. |
+| `not_in_cms`       | Pierview never saved the article to that CMS, or it was deleted there.                                                   |
+| `which_cms`        | The article is in more than one CMS. Choose one and ask again.                                                           |
+| `changed`          | The post changed in your CMS just then, so it was left live. Check it there and try again.                               |
+| `rejected`         | Your CMS did not take the post offline. Do it in your CMS, or try again later.                                           |
+| `reconnect`        | Pierview's connection to your CMS expired or lost access. Reconnect it on the Integrations page.                         |
+| `not_found`        | There is no such article.                                                                                                |
+
+---
+
 ## API Keys
 
 API keys let you authenticate with the Pierview MCP server using a Bearer token instead of OAuth. This is useful for server-side integrations, CI/CD pipelines, or any environment where browser-based OAuth isn't practical.
@@ -715,3 +1150,7 @@ Once connected, you can ask your AI tool questions like:
 - "What's in my brand kit?"
 - "Here are our brand guidelines — structure them and save them to my brand kit"
 - "Update my brand voice to be more concise and technical"
+- "Write an article for a prompt where AI never mentions us"
+- "Save it to WordPress as a draft"
+- "Publish it live on Webflow"
+- "Which of my articles are still drafts?"
