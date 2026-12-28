@@ -95,7 +95,9 @@ Schema (JSON-LD) describes your company and pages in a form that machines read.
 
 **For your whole site:** open **Pierview** > **Schema**, fill in your company details, turn on **Enable schema** and save. Beside the form you can read what the schema says, and see its code.
 
-**For your posts:** while schema is on, every post says that it is an article. If Yoast SEO, Rank Math or All in One SEO already adds one, theirs stays. Under **Schema for your pages** on the same tab, you can turn this off, search for a post or page, see which schema it has and open it.
+If another SEO plugin already has your company details, a box at the top of the tab offers them. Click **Use these details** to copy them into the form, check them, then save. Details you typed or saved yourself stay, **Undo** brings the form back, and the other plugin's settings are only read. This works with Yoast SEO, Rank Math, All in One SEO, SiteSEO, SEOPress, SureRank, The SEO Framework and Jetpack.
+
+**For your posts:** while schema is on, every post says that it is an article. If another SEO plugin already adds one, theirs stays. Under **Schema for your pages** on the same tab, you can turn this off, search for a post or page, see which schema it has and open it.
 
 **For one post or page:** open it in the WordPress editor and find the **Pierview schema** panel. Under **Page type**, choose **Article**, **FAQ page** or **None**. An empty field shows the value we take from the post, so fill in only what you want to change, then save the page. For an FAQ, use only questions and answers that visitors can read on that page. **Custom JSON-LD** takes your own code. If it has a mistake, your page is still saved, your last correct code stays live, and a message names the line to check.
 
@@ -116,7 +118,12 @@ The button sends text from your site to Pierview only when you click it: the add
 
 ## Other plugins
 
-You can keep Yoast SEO, Rank Math, Elementor and WooCommerce. When our robots.txt, llms.txt or schema is on, it takes the place of theirs. For schema, only the same kinds of data are replaced, such as the company and the article. Breadcrumbs, products and the rest stay. Their settings are never changed, and their version comes back when you turn ours off, deactivate our plugin or delete it.
+You can keep your other plugins. When our robots.txt, llms.txt or schema is on, it takes the place of theirs. For schema, only the same kinds of data are replaced, such as the company and the article. Breadcrumbs, products and the rest stay. Their settings are never changed, and their version comes back when you turn ours off, deactivate our plugin or delete it.
+
+We test it with these plugins:
+
+- **SEO plugins:** Yoast SEO, Rank Math, All in One SEO, SEOPress, SiteSEO, SureRank, The SEO Framework, Slim SEO, SmartCrawl and Squirrly SEO.
+- **Other plugins:** Jetpack, Schema & Structured Data for WP & AMP, Elementor, WooCommerce, Virtual Robots.txt, WP Robots Txt, Hostinger Tools and Website LLMs.txt.
 
 All in One SEO writes its own llms.txt as a real file. While its llms.txt is on, that file is the live one. Turn it off in All in One SEO to use ours.
 
