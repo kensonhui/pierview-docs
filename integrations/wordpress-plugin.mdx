@@ -63,8 +63,8 @@ No tracking script is added to your pages. Detection happens server-side on ever
 robots.txt tells crawlers which parts of your site they may read.
 
 1. Go to **Settings** > **Pierview Analytics** and open the **robots.txt** tab. The box shows the file your site has now.
-2. Click **Use recommended rules**, or edit the text yourself. The recommended rules close the admin area, let AI search bots and PierviewBot, the crawler of Pierview, read the rest, and keep your own rules and Sitemap lines.
-3. Optional: turn on **Block AI training bots**. It asks AI companies not to train on your pages. AI search bots can still read them. The rules include Google-Extended, and blocking that one can remove your site from answers in the Gemini app.
+2. Click **Use recommended rules**, or edit the text yourself. The recommended rules close the admin area, let AI search bots and PierviewBot, the crawler of Pierview, read the rest, and keep your Sitemap lines and your own rules, except one that shuts one of these bots out of your whole site.
+3. Optional: turn on **Block AI training bots**. It asks AI companies not to train on your pages. AI search bots can still read them. Google-Extended stays open, because blocking that one can remove your site from answers in the Gemini app. **Also block Google-Extended** below it closes that one too.
 4. Turn on **Enable custom robots.txt** and save.
 5. Click **Open robots.txt** to see the live file.
 
@@ -76,7 +76,8 @@ llms.txt is a short guide to your site for AI assistants.
 
 1. Go to **Settings** > **Pierview Analytics** and open the **llms.txt** tab. Write one or two sentences about your company.
 2. Click **Suggest pages**, or search for a page to add. Put your most important pages first.
-3. Check the preview, turn on **Enable llms.txt** and save.
+3. Optional: under **More information**, add facts or contact details that none of your pages has.
+4. Check the preview, turn on **Enable llms.txt** and save.
 
 Pages you delete, make private, protect with a password or hide from search leave the file by themselves.
 
@@ -95,13 +96,13 @@ Elementor's own editor does not show the panel. Open the page in the normal Word
 Pierview AI drafts the llms.txt list and the schema fields for you. It needs an API key and an active Pierview plan or free trial.
 
 1. In Pierview, open [Settings > API Keys](https://pierview.ai/dashboard/configuration/api-keys), generate your API key and copy it from the **WordPress Agent Analytics API Key** section.
-2. In WordPress, paste it on the **General** tab and save. AI visit tracking starts too, unless you turn off **Enable tracking**.
+2. In WordPress, paste it on the **General** tab and click **Connect**. AI visit tracking starts too, unless **Enable tracking** above it is off.
 3. On the **llms.txt** tab, click **Fill with Pierview AI**. In the schema panel of a post or page, choose **Article** or **FAQ page** first and the button appears. You need an account that can publish posts.
-4. Check the text, then save. Nothing is live before you save.
+4. Check the text, then save. Nothing is live before you save, and **Undo** beside the button brings your earlier text back.
 
 robots.txt has no AI button. Its recommended rules are the same for every site.
 
-The button sends text from your site to Pierview only when you click it: page addresses, titles and descriptions or opening text for llms.txt, or the address, title, excerpt, author name and text of the page you are editing for schema.
+The button sends text from your site to Pierview only when you click it: the addresses and titles of your public pages and the opening text of the ones it picks for llms.txt, or the address, title, excerpt, author name and text of the page you are editing for schema.
 
 ## Other plugins
 
@@ -117,16 +118,16 @@ If your site's folder has its own robots.txt or llms.txt, the web server sends t
 
 <Steps>
   <Step title="Get your API key">
-    Go to your [Pierview dashboard](https://pierview.ai/dashboard/configuration), generate your API key, then copy it from the **WordPress Agent Analytics API Key** section.
+    In Pierview, open [Settings > API Keys](https://pierview.ai/dashboard/configuration/api-keys), generate your API key, then copy it from the **WordPress Agent Analytics API Key** section.
   </Step>
   <Step title="Open plugin settings">
     In your WordPress admin, go to **Settings** > **Pierview Analytics**.
   </Step>
-  <Step title="Enter your API key">
-    Paste your API key into the **API key** field, make sure **Enable tracking** is on, and click **Save Changes**.
+  <Step title="Connect">
+    Make sure **Enable tracking** is on, paste your API key into the **API key** field and click **Connect**. The plugin checks the key with Pierview, then saves it together with the switch. If the message says that you pasted an MCP key, copy the one under **WordPress Agent Analytics API Key** instead.
   </Step>
-  <Step title="Verify the connection">
-    Click **Test connection** to confirm the plugin can reach Pierview. A message confirms that your site is connected.
+  <Step title="Test it later">
+    With a saved key, the button is called **Test connection**. Click it any time to check that the plugin can still reach Pierview.
   </Step>
 </Steps>
 
@@ -178,7 +179,7 @@ Each tracked AI visit sends the following to Pierview:
 | `client_ip` | Visitor IP address |
 | `timestamp` | UTC timestamp of the visit |
 
-**Fill with Pierview AI** sends page text only when you click the button. For llms.txt it sends your site's name, address and tagline, and the addresses, titles and descriptions or opening text of up to 100 public pages, with whether each is in your menu and how many pages link to it. For schema it sends the address, title, excerpt, author name and up to 30,000 characters of the text of the page you are editing.
+**Fill with Pierview AI** sends page text only when you click the button. For llms.txt it sends your site's name, address and tagline, and the paths and titles of up to 1,500 public pages, categories, products and posts, with whether each is in your menu and how many pages link to it. For the pages it picks, up to 100, it also sends up to 1,500 characters of their description and opening text. For schema it sends the address, title, excerpt, author name and text of the page you are editing, up to 30,000 characters for an article and 150,000 for questions and answers.
 
 <Warning>
   IP addresses are included in tracked events and are necessary for accurate bot tracking, they allow Pierview to deduplicate visits, identify known bot IP ranges, and distinguish real AI agents from spoofed User-Agent strings.
