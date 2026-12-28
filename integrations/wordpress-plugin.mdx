@@ -85,7 +85,7 @@ llms.txt is a short guide to your site for AI assistants.
 
    **Suggest pages** leaves out pages that come after an action, such as a thank you page or a login, and pages with no text. You can still add them with the search.
 3. Optional: under **Extra text**, add facts or contact details that none of your pages has.
-4. Check **Preview**, which shows your llms.txt as formatted text. **Markdown** beside it shows the exact text that goes live. Then turn on **Enable llms.txt** and save.
+4. Check **Preview**, which shows your llms.txt as formatted text. **Markdown** beside it shows the exact text that goes live. Then turn on **Enable llms.txt** and save. It needs at least one page or some extra text. If you empty the list later, saving turns it off.
 
 Pages you delete, make private, protect with a password or hide from search leave the file by themselves.
 
@@ -125,11 +125,18 @@ We test it with these plugins:
 - **SEO plugins:** Yoast SEO, Rank Math, All in One SEO, SEOPress, SiteSEO, SureRank, The SEO Framework, Slim SEO, SmartCrawl and Squirrly SEO.
 - **Other plugins:** Jetpack, Schema & Structured Data for WP & AMP, Elementor, WooCommerce, Virtual Robots.txt, WP Robots Txt, Hostinger Tools and Website LLMs.txt.
 
-All in One SEO writes its own llms.txt as a real file. While its llms.txt is on, that file is the live one. Turn it off in All in One SEO to use ours.
+Yoast SEO, All in One SEO and Website LLMs.txt put a real llms.txt file on your server. While ours is on, we keep that file aside. It goes back when you turn ours off. If WordPress does not have permission to move the file, the llms.txt tab tells you what to do.
 
 ## Real files on your server
 
 If your site's folder has its own robots.txt or llms.txt, the web server sends that file and never asks WordPress. The tab tells you so and asks before it moves the file. On hosts that keep WordPress outside your site's folder, such as Pressable, the plugin opens your public address first to make sure it has the right file. If it cannot be sure, it leaves the file alone and tells you which one to rename or delete. Your file goes back when you turn ours off, deactivate the plugin or delete it. If the server does not allow that, the plugin tells you where the file is, so you can copy it back over SFTP.
+
+If a new robots.txt or llms.txt file appears while ours is on, and we do not know which plugin made it, WordPress shows you a message:
+
+- **Use Pierview's** moves the file aside, keeps a copy and makes ours live. If a plugin makes the file, turn it off in that plugin too, or it can come back.
+- **Keep the other file** turns ours off and leaves the file where it is.
+
+You can close the message. The file then stays live, and our tab still shows it.
 
 ## Connect Pierview (optional)
 
