@@ -58,11 +58,17 @@ No tracking script is added to your pages. Detection happens server-side on ever
   </Tab>
 </Tabs>
 
+## Find the plugin
+
+After you activate the plugin, **Pierview** is in the left menu of your WordPress admin, below **Settings**. Under it are **General**, **Privacy**, **robots.txt**, **llms.txt** and **Schema**. On a wide screen, the settings are on the left and the file you get is on the right. It changes while you type.
+
+In versions before 1.1.0, the plugin is under **Settings** > **Pierview Analytics**.
+
 ## robots.txt
 
 robots.txt tells crawlers which parts of your site they may read.
 
-1. Go to **Settings** > **Pierview Analytics** and open the **robots.txt** tab. The box shows the file your site has now.
+1. Open **Pierview** > **robots.txt**. The box shows the file your site has now, and beside it you can read who may enter your site.
 2. Click **Use recommended rules**, or edit the text yourself. The recommended rules close the admin area, let AI search bots and PierviewBot, the crawler of Pierview, read the rest, and keep your Sitemap lines and your own rules, except one that shuts one of these bots out of your whole site.
 3. Optional: turn on **Block AI training bots**. It asks AI companies not to train on your pages. AI search bots can still read them. Google-Extended stays open, because blocking that one can remove your site from answers in the Gemini app. **Also block Google-Extended** below it closes that one too.
 4. Turn on **Enable custom robots.txt** and save.
@@ -74,9 +80,11 @@ If your site is installed in a folder of your domain, crawlers only read the rob
 
 llms.txt is a short guide to your site for AI assistants.
 
-1. Go to **Settings** > **Pierview Analytics** and open the **llms.txt** tab. Write one or two sentences about your company.
-2. Click **Suggest pages**, or search for a page to add. Put your most important pages first.
-3. Optional: under **More information**, add facts or contact details that none of your pages has.
+1. Open **Pierview** > **llms.txt**. In **Summary**, write one or two sentences about your company.
+2. Click **Suggest pages**, or search for a page to add. Pages with the same group are listed together under that heading. Use the arrows to move a page or a whole group, **Rename** to change a heading for all its pages, and put your most important pages first.
+
+   **Suggest pages** leaves out pages that come after an action, such as a thank you page or a login, and pages with no text. You can still add them with the search.
+3. Optional: under **Extra text**, add facts or contact details that none of your pages has.
 4. Check the preview, turn on **Enable llms.txt** and save.
 
 Pages you delete, make private, protect with a password or hide from search leave the file by themselves.
@@ -85,9 +93,11 @@ Pages you delete, make private, protect with a password or hide from search leav
 
 Schema (JSON-LD) describes your company and pages in a form that machines read.
 
-**For your whole site:** open the **Schema** tab, fill in your company details, turn on **Enable schema** and save.
+**For your whole site:** open **Pierview** > **Schema**, fill in your company details, turn on **Enable schema** and save. Beside the form you can read what the schema says, and see its code.
 
-**For one post or page:** open it in the WordPress editor and find the **Pierview schema** panel. Under **Page type**, choose **Article** or **FAQ page**, fill in the fields and save the page. For an FAQ, use only questions and answers that visitors can read on that page. **Custom JSON-LD** takes your own code.
+**For your posts:** while schema is on, every post says that it is an article. If Yoast SEO, Rank Math or All in One SEO already adds one, theirs stays. Under **Schema for your pages** on the same tab, you can turn this off, search for a post or page, see which schema it has and open it.
+
+**For one post or page:** open it in the WordPress editor and find the **Pierview schema** panel. Under **Page type**, choose **Article**, **FAQ page** or **None**. An empty field shows the value we take from the post, so fill in only what you want to change, then save the page. For an FAQ, use only questions and answers that visitors can read on that page. **Custom JSON-LD** takes your own code. If it has a mistake, your page is still saved, your last correct code stays live, and a message names the line to check.
 
 Elementor's own editor does not show the panel. Open the page in the normal WordPress edit screen instead.
 
@@ -121,7 +131,7 @@ If your site's folder has its own robots.txt or llms.txt, the web server sends t
     In Pierview, open [Settings > API Keys](https://pierview.ai/dashboard/configuration/api-keys), generate your API key, then copy it from the **WordPress Agent Analytics API Key** section.
   </Step>
   <Step title="Open plugin settings">
-    In your WordPress admin, go to **Settings** > **Pierview Analytics**.
+    In your WordPress admin, open **Pierview** in the left menu. In versions before 1.1.0, it is under **Settings** > **Pierview Analytics**.
   </Step>
   <Step title="Connect">
     Make sure **Enable tracking** is on, paste your API key into the **API key** field and click **Connect**. The plugin checks the key with Pierview, then saves it together with the switch. If the message says that you pasted an MCP key, copy the one under **WordPress Agent Analytics API Key** instead.
