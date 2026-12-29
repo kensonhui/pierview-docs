@@ -60,6 +60,8 @@ After you activate the plugin, **Pierview** is in the left menu of your WordPres
 
 In versions before 1.1.0, the plugin is under **Settings** > **Pierview Analytics**.
 
+<img src="/images/wordpress/plugin-general.png" alt="General tab of the Pierview plugin, with the Enable tracking switch, an empty API key field and the Connect button" />
+
 ## robots.txt
 
 robots.txt tells crawlers which parts of your site they may read.
@@ -69,6 +71,8 @@ robots.txt tells crawlers which parts of your site they may read.
 3. Optional: turn on **Block AI training bots**. It asks AI companies not to use your site to build their models. ChatGPT and other AI assistants can still find your site. Under **Companies to block**, take away the tick of a company that may train on your site. **Gemini (Google)** has no tick at first, because blocking it can remove your site from answers in the Gemini app. It does not change Google Search.
 4. Turn on **Enable custom robots.txt** and save.
 5. Click **Open robots.txt** to see the live file.
+
+<img src="/images/wordpress/plugin-robots-txt.png" alt="robots.txt tab with the switches and the list of AI companies to block on the left, and who can read the site and the rules on the right" />
 
 If your site is installed in a folder of your domain, crawlers only read the robots.txt at the top of the domain. The tab then shows the text to copy there.
 
@@ -85,17 +89,23 @@ llms.txt is a short guide to your site for AI assistants.
 
 Pages you delete, make private, protect with a password or hide from search leave the file by themselves.
 
+<img src="/images/wordpress/plugin-llms-txt.png" alt="llms.txt tab with the summary and the list of pages on the left, and the Preview of the finished llms.txt on the right" />
+
 ## Schema
 
 Schema (JSON-LD) describes your company and pages in a form that machines read.
 
 **For your whole site:** open **Pierview** > **Schema**, fill in your company details, turn on **Enable schema** and save. Beside the form you can read what the schema says, and see its code.
 
+<img src="/images/wordpress/plugin-schema.png" alt="Schema tab with the company name, logo, description and social profiles on the left, and what the schema says on the right" />
+
 If another SEO plugin already has your company details, a box above the form offers them. Click **Use these details** to copy them into the form, check them, then save. Details you typed or saved yourself stay, **Undo** brings the form back, and the other plugin's settings are only read. This works with Yoast SEO, Rank Math, All in One SEO, SiteSEO, SEOPress, SureRank, The SEO Framework and Jetpack.
 
 **For your posts:** while schema is on, every post says that it is an article. If another SEO plugin already adds one, theirs stays. Under **Schema for your pages** on the same tab, you can turn this off, search for a post or page, see which schema it has and open it.
 
 **For one post or page:** open it in the WordPress editor and find the **Pierview schema** panel. Under **Page type**, choose **Article**, **FAQ page** or **None**. **Default** follows your choice on the **Schema** tab. An empty field shows the value we take from the post, so fill in only what you want to change, then save the page. For an FAQ, use only questions and answers that visitors can read on that page. **Custom JSON-LD** takes your own code. If it has a mistake, your page is still saved, your last correct code stays live, and a message names the line to check.
+
+<img src="/images/wordpress/plugin-schema-panel.png" alt="Pierview schema panel beside a post in the WordPress editor, with the page type Article and the headline, description and author filled in" />
 
 Elementor's own editor does not show the panel. Open the page in the normal WordPress edit screen instead.
 
