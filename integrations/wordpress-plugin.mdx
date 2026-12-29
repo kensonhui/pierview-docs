@@ -58,7 +58,7 @@ All three are off at first. Your site does not change until you turn one on and 
 
 After you activate the plugin, **Pierview** is in the left menu of your WordPress admin, below **Settings**. Under it are **General**, **Privacy**, **robots.txt**, **llms.txt** and **Schema**. On a wide screen, the last three tabs show the settings on the left and what your site gets on the right. The right side changes while you type.
 
-<img src="/images/wordpress/plugin-general.png" alt="General tab of the Pierview plugin, with the Enable tracking switch, an empty API key field and the Connect button" />
+<img src="/images/wordpress/plugin-general.png" alt="General tab of the Pierview plugin after connecting, with a hidden API key, the Test connection button and the Enable tracking switch turned on" />
 
 ## robots.txt
 
@@ -151,7 +151,10 @@ You can close the message. The file then stays live, and our tab still shows it.
     In your WordPress admin, open **Pierview** in the left menu. You can also go to **Plugins** and click **Settings** under Pierview Agent Analytics.
   </Step>
   <Step title="Connect">
-    On the **General** tab, make sure **Enable tracking** is on, paste your API key into the **API key** field and click **Connect**. The plugin checks the key with Pierview, then saves it together with the switch. AI visit tracking starts right away. If you want only the AI drafts, turn **Enable tracking** off first. If the message says that you pasted an MCP key, copy the one under **WordPress Agent Analytics API Key** instead.
+    On the **General** tab, paste your API key into the **API key** field and click **Connect**. The plugin checks the key with Pierview, then saves it. AI visit tracking starts right away, unless you turned it off before. If the message says that you pasted an MCP key, copy the one under **WordPress Agent Analytics API Key** instead.
+  </Step>
+  <Step title="Choose whether visits are tracked">
+    After you connect, the **Enable tracking** switch appears below your key. If you want only the AI drafts, turn it off and click **Save Changes**. You can turn it on again at any time.
   </Step>
   <Step title="Test it later">
     With a saved key, the button is called **Test connection**. Click it any time to check that the plugin can still reach Pierview.
