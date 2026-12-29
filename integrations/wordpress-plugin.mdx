@@ -7,7 +7,7 @@ author: "Pierview AI"
 
 ## Overview
 
-The Pierview plugin lets you manage your robots.txt, llms.txt and JSON-LD schema in WordPress, free and without an account. If you [connect it to Pierview](#connect-pierview-optional), you can also see which AI agents, such as ChatGPT, Claude and Perplexity, visit your site, and let Pierview AI draft your llms.txt and schema.
+The Pierview plugin lets you manage your robots.txt, llms.txt and JSON-LD schema in WordPress, free and without an account. If you [connect it to Pierview](#connect-pierview), you can also see which AI agents, such as ChatGPT, Claude and Perplexity, visit your site, and let Pierview AI draft your llms.txt and schema.
 
 All three are off at first. Your site does not change until you turn one on and save.
 
@@ -57,8 +57,6 @@ All three are off at first. Your site does not change until you turn one on and 
 ## Find the plugin
 
 After you activate the plugin, **Pierview** is in the left menu of your WordPress admin, below **Settings**. Under it are **General**, **Privacy**, **robots.txt**, **llms.txt** and **Schema**. On a wide screen, the last three tabs show the settings on the left and what your site gets on the right. The right side changes while you type.
-
-In versions before 1.1.0, the plugin is under **Settings** > **Pierview Analytics**.
 
 <img src="/images/wordpress/plugin-general.png" alt="General tab of the Pierview plugin, with the Enable tracking switch, an empty API key field and the Connect button" />
 
@@ -113,7 +111,7 @@ Elementor's own editor does not show the panel. Open the page in the normal Word
 
 Pierview AI drafts the llms.txt list and the schema fields for you. It needs an API key and an active Pierview plan or free trial.
 
-1. [Connect the plugin with your API key](#connect-pierview-optional).
+1. [Connect the plugin with your API key](#connect-pierview).
 2. On the **llms.txt** tab, click **Fill with Pierview AI**. In the schema panel of a post or page, choose **Article** or **FAQ page** first and the button appears. You need an account that can publish posts.
 3. Check the text, then save. Nothing is live before you save, and **Undo** beside the button brings your earlier text back.
 
@@ -143,14 +141,14 @@ If a new robots.txt or llms.txt file appears while ours is on, and we do not kno
 
 You can close the message. The file then stays live, and our tab still shows it.
 
-## Connect Pierview (optional)
+## Connect Pierview
 
 <Steps>
   <Step title="Get your API key">
-    In Pierview, open [Settings > API Keys](https://pierview.ai/dashboard/configuration/api-keys), generate your API key, then copy it from the **WordPress Agent Analytics API Key** section.
+    In your Pierview dashboard, open [Settings > API Keys](https://pierview.ai/dashboard/configuration/api-keys), generate your API key, then copy it from the **WordPress Agent Analytics API Key** section.
   </Step>
   <Step title="Open plugin settings">
-    In your WordPress admin, open **Pierview** in the left menu. In versions before 1.1.0, it is under **Settings** > **Pierview Analytics**.
+    In your WordPress admin, open **Pierview** in the left menu. You can also go to **Plugins** and click **Settings** under Pierview Agent Analytics.
   </Step>
   <Step title="Connect">
     On the **General** tab, make sure **Enable tracking** is on, paste your API key into the **API key** field and click **Connect**. The plugin checks the key with Pierview, then saves it together with the switch. AI visit tracking starts right away. If you want only the AI drafts, turn **Enable tracking** off first. If the message says that you pasted an MCP key, copy the one under **WordPress Agent Analytics API Key** instead.
