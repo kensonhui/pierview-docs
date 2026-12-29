@@ -9,8 +9,6 @@ author: "Pierview AI"
 
 The Pierview plugin lets you manage your robots.txt, llms.txt and JSON-LD schema in WordPress, free and without an account. If you [connect it to Pierview](#connect-pierview), you can also see which AI agents, such as ChatGPT, Claude and Perplexity, visit your site, and let Pierview AI draft your llms.txt and schema.
 
-All three are off at first. Your site does not change until you turn one on and save.
-
 ## Prerequisites
 
 - A [Pierview](https://pierview.ai) account, only for AI visit tracking and Fill with Pierview AI
@@ -56,7 +54,7 @@ All three are off at first. Your site does not change until you turn one on and 
 
 ## Find the plugin
 
-After you activate the plugin, **Pierview** is in the left menu of your WordPress admin, below **Settings**. Under it are **General**, **Privacy**, **robots.txt**, **llms.txt** and **Schema**. On a wide screen, the last three tabs show the settings on the left and what your site gets on the right. The right side changes while you type.
+After you activate the plugin, **Pierview** is in the left menu of your WordPress admin, below **Settings**. Under it are **General**, **Privacy**, **robots.txt**, **llms.txt** and **Schema**. On a wide screen, the last three tabs show the settings on the left and what your site gets on the right.
 
 <img src="/images/wordpress/plugin-general.png" alt="General tab of the Pierview plugin after connecting, with a hidden API key, the Test connection button and the Enable tracking switch turned on" />
 
@@ -65,8 +63,8 @@ After you activate the plugin, **Pierview** is in the left menu of your WordPres
 robots.txt tells crawlers which parts of your site they may read.
 
 1. Open **Pierview** > **robots.txt**. The **Rules** box shows the file your site has now, and above it you can read who may enter your site.
-2. Click **Use recommended rules**, or edit the text yourself. The recommended rules keep bots out of the admin area and let search engines and AI search bots read the rest. A bot is named only when your own rules would keep it out, and a message says what was added or removed. Your other rules and your Sitemap lines stay. If your rules keep out PierviewBot, the crawler of Pierview, it is let in too.
-3. Optional: turn on **Block AI training bots**. It asks AI companies not to use your site to build their models. ChatGPT and other AI assistants can still find your site. Under **Companies to block**, take away the tick of a company that may train on your site. **Gemini (Google)** has no tick at first, because blocking it can remove your site from answers in the Gemini app. It does not change Google Search.
+2. Click **Use recommended rules**, or edit the text yourself. The recommended rules keep bots out of the admin area and let search engines and AI search bots read the rest. A bot is named only when your own rules would keep it out, and a message says what was added or removed. When you use our recommended rules, we still keep the rules that you had before.
+3. Optional: turn on **Block AI training bots**. It asks AI companies not to use your site to build their models. ChatGPT and other AI assistants can still find your site. Under **Companies to block**, take away the tick of a company that may train on your site.
 4. Turn on **Enable custom robots.txt** and save.
 5. Click **Open robots.txt** to see the live file.
 
@@ -80,12 +78,8 @@ llms.txt is a short guide to your site for AI assistants.
 
 1. Open **Pierview** > **llms.txt**. In **Summary**, write one or two sentences about your company.
 2. Click **Suggest pages**, or search for a page to add. Pages with the same group are listed together under that heading. Use the arrows to move a page or a whole group, **Rename** to change a heading for all its pages, and put your most important pages first. The list holds up to 500 pages, and **Fill with Pierview AI** picks up to 100.
-
-   **Suggest pages** leaves out pages that come after an action, such as a thank you page or a login, and pages with no text. You can still add them with the search.
 3. Optional: under **Extra text**, add facts or contact details that none of your pages has.
 4. Check **Preview**, which shows your llms.txt as formatted text. **Markdown** beside it shows the exact text that goes live. Then turn on **Enable llms.txt** and save. It needs at least one page or some extra text. If you later empty both, saving turns it off.
-
-Pages you delete, make private, protect with a password or hide from search leave the file by themselves.
 
 <img src="/images/wordpress/plugin-llms-txt.png" alt="llms.txt tab with the summary and the list of pages on the left, and the Preview of the finished llms.txt on the right" />
 
@@ -97,15 +91,13 @@ Schema (JSON-LD) describes your company and pages in a form that machines read.
 
 <img src="/images/wordpress/plugin-schema.png" alt="Schema tab with the company name, logo, description and social profiles on the left, and what the schema says on the right" />
 
-If another SEO plugin already has your company details, a box above the form offers them. Click **Use these details** to copy them into the form, check them, then save. Details you typed or saved yourself stay, **Undo** brings the form back, and the other plugin's settings are only read. This works with Yoast SEO, Rank Math, All in One SEO, SiteSEO, SEOPress, SureRank, The SEO Framework and Jetpack.
+If another SEO plugin already has your company details, a box above the form offers them. Click **Use these details** to copy them into the form, check them, then save. This works with Yoast SEO, Rank Math, All in One SEO, SiteSEO, SEOPress, SureRank, The SEO Framework and Jetpack.
 
 **For your posts:** while schema is on, every post says that it is an article. If another SEO plugin already adds one, theirs stays. Under **Schema for your pages** on the same tab, you can turn this off, search for a post or page, see which schema it has and open it.
 
-**For one post or page:** open it in the WordPress editor and find the **Pierview schema** panel. Under **Page type**, choose **Article**, **FAQ page** or **None**. **Default** follows your choice on the **Schema** tab. An empty field shows the value we take from the post, so fill in only what you want to change, then save the page. For an FAQ, use only questions and answers that visitors can read on that page. **Custom JSON-LD** takes your own code. If it has a mistake, your page is still saved, your last correct code stays live, and a message names the line to check.
+**For one post or page:** open it in the WordPress editor and find the **Pierview Schema** panel. Under **Page type**, choose **Article**, **FAQ page** or **None**. **Default** follows your choice on the **Schema** tab. An empty field shows the value we take from the post, so fill in only what you want to change, then save the page. For an FAQ, use only questions and answers that visitors can read on that page. **Custom JSON-LD** takes your own code. If it has a mistake, your page is still saved, your last correct code stays live, and a message names the line to check.
 
-<img src="/images/wordpress/plugin-schema-panel.png" alt="Pierview schema panel beside a post in the WordPress editor, with the page type Article and the headline, description and author filled in" />
-
-Elementor's own editor does not show the panel. Open the page in the normal WordPress edit screen instead.
+<img src="/images/wordpress/plugin-schema-panel.png" alt="Pierview Schema panel beside a post in the WordPress editor, with the page type Article and the headline, description and author filled in" />
 
 ## Fill with Pierview AI
 
@@ -115,31 +107,7 @@ Pierview AI drafts the llms.txt list and the schema fields for you. It needs an 
 2. On the **llms.txt** tab, click **Fill with Pierview AI**. In the schema panel of a post or page, choose **Article** or **FAQ page** first and the button appears. You need an account that can publish posts.
 3. Check the text, then save. Nothing is live before you save, and **Undo** beside the button brings your earlier text back.
 
-robots.txt has no AI button. Its recommended rules are the same for every site.
-
 The button sends text from your site to Pierview only when you click it: your site's name, address and tagline, the addresses and titles of your public pages and the opening text of the ones it picks for llms.txt, or the address, title, excerpt, author name and text of the page you are editing for schema.
-
-## Other plugins
-
-You can keep your other plugins. When our robots.txt, llms.txt or schema is on, it takes the place of theirs. For schema, only the same kinds of data are replaced, such as the company and the article. Breadcrumbs, products and the rest stay. Their settings are never changed, and their version comes back when you turn ours off, deactivate our plugin or delete it.
-
-We test it with these plugins:
-
-- **SEO plugins:** Yoast SEO, Rank Math, All in One SEO, SEOPress, SiteSEO, SureRank, The SEO Framework, Slim SEO, SmartCrawl and Squirrly SEO.
-- **Other plugins:** Jetpack, Schema & Structured Data for WP & AMP, Elementor, WooCommerce, Virtual Robots.txt, WP Robots Txt, Hostinger Tools and Website LLMs.txt.
-
-Yoast SEO, All in One SEO and Website LLMs.txt put a real llms.txt file on your server. While ours is on, we keep that file aside. It goes back when you turn ours off. If WordPress does not have permission to move the file, the llms.txt tab tells you what to do.
-
-## Real files on your server
-
-If your site's folder has its own robots.txt or llms.txt, the web server sends that file and never asks WordPress. The tab tells you so and asks before it moves the file. On hosts that keep WordPress outside your site's folder, such as Pressable, the plugin opens your public address first to make sure it has the right file. If it cannot be sure, it leaves the file alone and tells you which one to rename or delete. Your file goes back when you turn ours off, deactivate the plugin or delete it. If the server does not allow that, the plugin tells you where the file is, so you can copy it back over SFTP.
-
-If a new robots.txt or llms.txt file appears while ours is on, and we do not know which plugin made it, WordPress shows you a message:
-
-- **Use Pierview's** moves the file aside, keeps a copy and makes ours live. If a plugin makes the file, turn it off in that plugin too, or it can come back.
-- **Keep the other file** turns ours off and leaves the file where it is.
-
-You can close the message. The file then stays live, and our tab still shows it.
 
 ## Connect Pierview
 
@@ -154,7 +122,7 @@ You can close the message. The file then stays live, and our tab still shows it.
     On the **General** tab, paste your API key into the **API key** field and click **Connect**. The plugin checks the key with Pierview, then saves it. AI visit tracking starts right away, unless you turned it off before. If the message says that you pasted an MCP key, copy the one under **WordPress Agent Analytics API Key** instead.
   </Step>
   <Step title="Choose whether visits are tracked">
-    After you connect, the **Enable tracking** switch appears below your key. If you want only the AI drafts, turn it off and click **Save Changes**. You can turn it on again at any time.
+    The **Enable tracking** switch is below your key, and you can use it after you connect. If you want only the AI drafts, turn it off and click **Save Changes**. You can turn it on again at any time.
   </Step>
   <Step title="Test it later">
     With a saved key, the button is called **Test connection**. Click it any time to check that the plugin can still reach Pierview.
@@ -181,11 +149,11 @@ Detection happens on your server, and no tracking script is added to your pages.
 
 ## Privacy Settings
 
-The plugin includes built-in privacy controls under the **Privacy** tab in plugin settings. They count while tracking is on. Before you connect, or with tracking turned off, the tab says that nothing is sent right now. You can still fill it in and save it.
+Under the **Privacy** tab, choose which pages track visits from AI agents.
 
-**Hide parts of addresses**: Strip sensitive values from tracked URLs before they are sent to Pierview. For example, add `token` or `session_id` to prevent those values from leaving your server.
+**Excluded pages**: Visits to these pages are not tracked. For example, add `/checkout/` or `/members/` to exclude every page whose address starts that way.
 
-**Pages to skip**: Exclude entire sections of your site from tracking by prefix. For example, adding `/checkout/` or `/members/` ensures those paths are never reported.
+**Hide query parameters**: Visits will be tracked without including these query parameters. Add one name per line, such as `token` or `session_id`. Query parameters begin after the `?` in an address. For example, the query parameter `token` appears here: `example.com/page?token=123`.
 
 The following are always excluded, regardless of settings:
 
@@ -204,13 +172,13 @@ Each tracked AI visit sends the following to Pierview:
 | `agent_name` | Normalized agent name (e.g. `chatgpt`, `claude`) |
 | `bot_name` | Name of the bot that visited (e.g. `GPTBot`) |
 | `host` | Your site's hostname |
-| `path` | Request path (after redaction rules are applied) |
+| `path` | Request path, without the query parameters you hide |
 | `method` | HTTP method |
 | `referer` | HTTP Referer header, if present |
 | `client_ip` | Visitor IP address |
 | `timestamp` | UTC timestamp of the visit |
 
-**Fill with Pierview AI** sends page text only when you click the button. For llms.txt it sends your site's name, address and tagline, and the paths and titles of up to 1,500 public pages, categories, products and posts, with their type, how many there are of each type, whether each is in your menu and how many pages link to it. For the pages it picks, up to 100, it also sends up to 1,500 characters of their description and opening text. For schema it sends the address, title, excerpt, author name and text of the page you are editing, up to 30,000 characters for an article and 150,000 for questions and answers.
+For llms.txt, **Fill with Pierview AI** sends your site's name, address and tagline, and the paths and titles of up to 1,500 public pages, categories, products and posts, with their type, how many there are of each type, whether each is in your menu and how many pages link to it. For the pages it picks, up to 100, it also sends up to 1,500 characters of their description and opening text. For schema it sends the address, title, excerpt, author name and text of the page you are editing, up to 30,000 characters for an article and 150,000 for questions and answers.
 
 <Warning>
   IP addresses are included in tracked events and are necessary for accurate bot tracking, they allow Pierview to deduplicate visits, identify known bot IP ranges, and distinguish real AI agents from spoofed User-Agent strings.
