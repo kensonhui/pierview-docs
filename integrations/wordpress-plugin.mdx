@@ -1,19 +1,17 @@
 ---
 title: "WordPress Plugin"
-description: "Track AI agent traffic on your WordPress site with Pierview Agent Analytics"
+description: "Set up robots.txt, llms.txt and JSON-LD schema in WordPress, and track AI agent traffic"
 author: "Pierview AI"
 "article:published_time": "2026-05-25T09:52:10-04:00"
 ---
 
 ## Overview
 
-The Pierview Agent Analytics plugin detects when AI agents visit your WordPress site and reports those visits to your Pierview dashboard. It identifies traffic from 25+ AI agents, including ChatGPT, Claude, Perplexity, Gemini, Grok, and more, giving you a clear picture of how AI systems are crawling and consuming your content.
-
-No JavaScript is injected on the frontend. Detection happens server-side on every request.
+The Pierview plugin lets you manage your robots.txt, llms.txt and JSON-LD schema in WordPress, free and without an account. If you [connect it to Pierview](#connect-pierview), you can also see which AI agents, such as ChatGPT, Claude and Perplexity, visit your site, and let Pierview AI draft your llms.txt and schema.
 
 ## Prerequisites
 
-- A [Pierview](https://pierview.ai) account
+- A [Pierview](https://pierview.ai) account, only for AI visit tracking and Fill with Pierview AI
 - WordPress 5.9 or later
 - PHP 7.4 or later
 
@@ -23,7 +21,7 @@ No JavaScript is injected on the frontend. Detection happens server-side on ever
   <Tab title="WordPress Dashboard">
     <Steps>
       <Step title="Open the plugin installer">
-        In your WordPress admin, go to **Plugins** > **Add New Plugin**.
+        In your WordPress admin, go to **Plugins** > **Add Plugin**.
       </Step>
       <Step title="Search for the plugin">
         Search for **Pierview Agent Analytics** and click **Install Now**, then **Activate**.
@@ -54,48 +52,108 @@ No JavaScript is injected on the frontend. Detection happens server-side on ever
   </Tab>
 </Tabs>
 
-## Configuration
+## Find the plugin
+
+After you activate the plugin, **Pierview** is in the left menu of your WordPress admin, below **Settings**. Under it are **General**, **Privacy**, **robots.txt**, **llms.txt** and **Schema**. On a wide screen, the last three tabs show the settings on the left and what your site gets on the right.
+
+<img src="/images/wordpress/plugin-general.png" alt="General tab of the Pierview plugin after connecting, with a hidden API key, the Test connection button and the Enable tracking switch turned on" />
+
+## robots.txt
+
+robots.txt tells crawlers which parts of your site they may read.
+
+1. Open **Pierview** > **robots.txt**. The **Rules** box shows the file your site has now, and above it you can read who may enter your site.
+2. Click **Use recommended rules**, or edit the text yourself. The recommended rules keep bots out of the admin area and let search engines and AI search bots read the rest. A bot is named only when your own rules would keep it out, and a message says what was added or removed. When you use our recommended rules, we still keep the rules that you had before.
+3. Optional: turn on **Block AI training bots**. It asks AI companies not to use your site to build their models. ChatGPT and other AI assistants can still find your site. Under **Companies to block**, take away the tick of a company that may train on your site.
+4. Turn on **Enable robots.txt** and save.
+5. Click **Open robots.txt** to see the live file.
+
+<img src="/images/wordpress/plugin-robots-txt.png" alt="robots.txt tab with custom rules on. On the right, Google Search, AI search and AI training can all read the site, with the rules below" />
+
+If your site is installed in a folder of your domain, crawlers only read the robots.txt at the top of the domain. The tab then shows the text to copy there.
+
+## llms.txt
+
+llms.txt is a short guide to your site for AI assistants.
+
+1. Open **Pierview** > **llms.txt**. In **Summary**, write one or two sentences about your company.
+2. Click **Suggest pages**, or search for a page to add. Pages with the same group are listed together under that heading. Use the arrows to move a page or a whole group, **Rename** to change a heading for all its pages, and put your most important pages first. The list holds up to 500 pages, and **Fill with Pierview AI** picks up to 100.
+3. Optional: under **Extra text**, add facts or contact details that none of your pages has.
+4. Check **Preview**, which shows your llms.txt as formatted text. **Markdown** beside it shows the exact text that goes live. Then turn on **Enable llms.txt** and save. It needs at least one page or some extra text. If you later empty both, saving turns it off.
+
+<img src="/images/wordpress/plugin-llms-txt.png" alt="llms.txt tab with the summary and the list of pages on the left, and the Preview of the finished llms.txt on the right" />
+
+## Schema
+
+Schema (JSON-LD) describes your company and pages in a form that machines read.
+
+**For your whole site:** open **Pierview** > **Schema**, fill in your company details, turn on **Enable schema** and save. Beside the form you can read what the schema says, and see its code.
+
+<img src="/images/wordpress/plugin-schema.png" alt="Schema tab with the company name, logo, description and social profiles on the left, and what the schema says on the right" />
+
+If another SEO plugin already has your company details, a box above the form offers them. Click **Import these details** to copy them into the form, check them, then save. This works with Yoast SEO, Rank Math, All in One SEO, SiteSEO, SEOPress, SureRank, The SEO Framework and Jetpack.
+
+**For your posts:** while schema is on, every post says that it is an article. If another SEO plugin already adds one, theirs stays. Under **Schema for your pages** on the same tab, you can turn this off, search for a post or page, see which schema it has and open it.
+
+**For one post or page:** open it in the WordPress editor and find the **Pierview Schema** panel. Under **Page type**, choose **Article**, **FAQ page** or **None**. **Default** follows your choice on the **Schema** tab. An empty field shows the value we take from the post, so fill in only what you want to change, then save the page. For an FAQ, use only questions and answers that visitors can read on that page. **Custom JSON-LD** takes your own code. If it has a mistake, your page is still saved, your last correct code stays live, and a message names the line to check.
+
+<img src="/images/wordpress/plugin-schema-panel.png" alt="Pierview Schema panel beside a post in the WordPress editor, with the page type Article and the headline, description and author filled in" />
+
+## Fill with Pierview AI
+
+Pierview AI drafts the llms.txt list and the schema fields for you. It needs an API key and an active Pierview plan or free trial.
+
+1. [Connect the plugin with your API key](#connect-pierview).
+2. On the **llms.txt** tab, click **Fill with Pierview AI**. In the schema panel of a post or page, choose **Article** or **FAQ page** first and the button appears. You need an account that can publish posts.
+3. Check the text, then save. Nothing is live before you save, and **Undo** beside the button brings your earlier text back.
+
+The button sends text from your site to Pierview only when you click it: your site's name, address and tagline, the addresses and titles of your public pages and the opening text of the ones it picks for llms.txt, or the address, title, excerpt, author name and text of the page you are editing for schema.
+
+## Connect Pierview
 
 <Steps>
   <Step title="Get your API key">
-    Go to your [Pierview dashboard](https://pierview.ai/dashboard/configuration), generate your API key, then copy it from the **WordPress Agent Analytics API Key** section.
+    In your Pierview dashboard, open [Settings > API Keys](https://pierview.ai/dashboard/configuration/api-keys), generate your API key, then copy it from the **WordPress Agent Analytics API Key** section.
   </Step>
   <Step title="Open plugin settings">
-    In your WordPress admin, go to **Settings** > **Pierview Analytics**.
+    In your WordPress admin, open **Pierview** in the left menu. You can also go to **Plugins** and click **Settings** under Pierview Agent Analytics.
   </Step>
-  <Step title="Enter your API key">
-    Paste your API key into the **API Key** field, ensure **Enable Tracking** is checked, and click **Save Changes**.
+  <Step title="Connect">
+    On the **General** tab, paste your API key into the **API key** field and click **Connect**. The plugin checks the key with Pierview, then saves it. AI visit tracking starts right away, unless you turned it off before. If the message says that you pasted an MCP key, copy the one under **WordPress Agent Analytics API Key** instead.
   </Step>
-  <Step title="Verify the connection">
-    Click **Send Test Event** to confirm the plugin can reach the Pierview endpoint. A success message confirms your site is connected.
+  <Step title="Choose whether visits are tracked">
+    The **Enable tracking** switch is below your key, and you can use it after you connect. If you want only the AI drafts, turn it off and click **Save Changes**. You can turn it on again at any time.
+  </Step>
+  <Step title="Test it later">
+    With a saved key, the button is called **Test connection**. Click it any time to check that the plugin can still reach Pierview.
   </Step>
 </Steps>
 
 ## Detected AI Agents
 
-The plugin matches User-Agent strings against 25+ known AI patterns:
+Detection happens on your server, and no tracking script is added to your pages. The plugin matches User-Agent strings against 25+ known AI patterns:
 
 | Agent | Patterns detected |
 | ----- | ----------------- |
 | ChatGPT | GPTBot, ChatGPT-User, OAI-SearchBot |
-| Claude | ClaudeBot, Claude-User, Claude-SearchBot, anthropic-ai |
+| Claude | ClaudeBot, Claude-User, Claude-SearchBot, claude-web, anthropic-ai |
 | Perplexity | PerplexityBot, Perplexity-User |
-| Gemini / Google | Google-Extended, GoogleAgent-Mariner, Google-CloudVertexBot |
+| Gemini / Google | Googlebot, Google-Extended, GoogleAgent-Mariner, Google-CloudVertexBot |
 | Grok / xAI | GrokBot, xAI-Grok, Grok-DeepSearch |
 | Microsoft | Bingbot |
 | Apple | Applebot, Applebot-Extended |
 | Meta | Meta-WebIndexer, Meta-ExternalAgent, Meta-ExternalFetcher, FacebookBot |
 | Amazon | Amazonbot |
 | DuckDuckGo | DuckAssistBot |
-| Others | Cohere, Mistral, DeepSeek, You.com, ByteDance, Diffbot, Phind, Huawei, Common Crawl, Allen AI |
+| Others | Cohere, Mistral, DeepSeek, You.com, ByteDance, Diffbot, Phind, Huawei, Common Crawl, Allen AI, Webz.io |
 
 ## Privacy Settings
 
-The plugin includes built-in privacy controls under the **Privacy** tab in plugin settings.
+Under the **Privacy** tab, choose which pages track visits from AI agents.
 
-**Query parameter redaction**: Strip sensitive values from tracked URLs before they are sent to Pierview. For example, add `token` or `session_id` to prevent those values from leaving your server.
+**Excluded pages**: Visits to these pages are not tracked. For example, add `/checkout/` or `/members/` to exclude every page whose address starts that way.
 
-**Path exclusions**: Exclude entire sections of your site from tracking by prefix. For example, adding `/checkout/` or `/members/` ensures those paths are never reported.
+**Hide query parameters**: Visits will be tracked without including these query parameters. Add one name per line, such as `token` or `session_id`. Query parameters begin after the `?` in an address. For example, the query parameter `token` appears here: `example.com/page?token=123`.
 
 The following are always excluded, regardless of settings:
 
@@ -112,12 +170,15 @@ Each tracked AI visit sends the following to Pierview:
 | ----- | ----------- |
 | `user_agent` | Full User-Agent string |
 | `agent_name` | Normalized agent name (e.g. `chatgpt`, `claude`) |
+| `bot_name` | Name of the bot that visited (e.g. `GPTBot`) |
 | `host` | Your site's hostname |
-| `path` | Request path (after redaction rules are applied) |
+| `path` | Request path, without the query parameters you hide |
 | `method` | HTTP method |
 | `referer` | HTTP Referer header, if present |
 | `client_ip` | Visitor IP address |
 | `timestamp` | UTC timestamp of the visit |
+
+For llms.txt, **Fill with Pierview AI** sends your site's name, address and tagline, and the paths and titles of up to 1,500 public pages, categories, products and posts, with their type, how many there are of each type, whether each is in your menu and how many pages link to it. For the pages it picks, up to 100, it also sends up to 1,500 characters of their description and opening text. For schema it sends the address, title, excerpt, author name and text of the page you are editing, up to 30,000 characters for an article and 150,000 for questions and answers.
 
 <Warning>
   IP addresses are included in tracked events and are necessary for accurate bot tracking, they allow Pierview to deduplicate visits, identify known bot IP ranges, and distinguish real AI agents from spoofed User-Agent strings.
@@ -125,6 +186,6 @@ Each tracked AI visit sends the following to Pierview:
 
 ## Next Steps
 
-- View your AI agent traffic in the [Pierview dashboard](https://pierview.ai/dashboard)
-- Track which pages AI agents visit most under [Citations](/core-features/analysis/citations)
+- See which AI agents visit your site and which pages they open under [Traffic Analysis > AI Agent Traffic](https://pierview.ai/dashboard/referrals/agent-analytics)
+- Learn how Pierview counts the pages that AI answers cite in [Citations](/core-features/analysis/citations)
 - Connect the [MCP Server](/integrations/mcp-server) to query your data from Claude or Cursor
